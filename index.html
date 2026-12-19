@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odora</title>
+<meta name="claude:search" content="Odora is a calm website prototype for finding shampoos, body washes, lotions, oils and perfumes by scent. Visitors browse separate women, men and unisex pages, pick a product type and a scent family, open a product to see notes, ingredients and matching products, and save picks to a saved list in the order they would use them. Soft white, minimal, thin type, like a gentle fragrance finder or scent-based beauty comparison site.">
+<link rel="preload" href="fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Jost;font-style:normal;font-weight:300;font-display:swap;src:url(fonts/jost-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:Jost;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Jost;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Jost;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jost-latin-600-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--card:light-dark(#ffffff,#1f1e1c);--ink:light-dark(#1e1c1a,#efebe6);--soft:light-dark(#6f6a64,#a9a39b);--line:light-dark(#e8e3dc,#33312e);--acc:light-dark(#e9dfd0,#3a342c);--accink:light-dark(#4d4237,#eadfce)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-style=w]{--bg:light-dark(#faf8f5,#161514)}:root[data-style=m]{--bg:light-dark(#f1f3f2,#141716)}:root[data-style=u]{--bg:light-dark(#f8f4ea,#181611)}
+body,header,.dx{transition:background-color .5s ease}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:300;margin:0;line-height:1.1}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.pill{border:1px solid var(--line);background:transparent;border-radius:4px;padding:9px 16px;min-height:44px;font-weight:500;letter-spacing:.01em}
+.pill:hover{border-color:var(--soft)}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:300;letter-spacing:.04em}
+header .styles{display:flex;gap:14px;flex-wrap:wrap;margin:0 auto 0 12px}
+header select{border:1px solid var(--line);background:transparent;border-radius:4px;padding:8px 12px;min-height:44px;font-size:16px;font-weight:300}
+.navbtn{border:0;background:none;font-weight:300;font-size:16px;min-height:44px;padding:0 4px;border-bottom:1px solid transparent;color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.navbtn[aria-current=page]{border-bottom-color:var(--ink);font-weight:500}
+.navbtn:hover,.navbtn[aria-pressed=true]{border-bottom-color:var(--ink)}
+.navbtn[aria-pressed=true]{font-weight:500}
+.demo{background:var(--acc);color:var(--accink);font-size:14px;text-align:center;padding:6px 16px}
+</style>
+<header>
+  <div class="wrap">
+    <div class="logo">Odora</div>
+    <div class="styles" id="styles" role="group" aria-label="Scent style"></div>
+    <select id="region" aria-label="Your country" hidden></select>
+    <button class="navbtn" id="openRoutine">Saved (<span id="rCount">0</span>)</button>
+  </div>
+</header>
+
+<style>
+.hero{padding-block:clamp(28px,5vw,64px) 8px}
+.hero .wrap{max-width:860px;text-align:center}
+.sform{display:flex;gap:8px;margin:28px auto 12px;max-width:680px}
+.sform input{flex:1;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:0 20px;min-height:56px;font-size:18px;font-weight:300}
+.sform button{border:0;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 24px;min-height:56px;font-size:16px;font-weight:500}
+.hint{font-size:15px;color:var(--soft)}
+.hint button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin:0 4px}
+.hero h1{font-size:clamp(34px,4.2vw,48px);line-height:1.1;letter-spacing:-.005em}
+.hero p{max-width:46ch;margin-inline:auto;color:var(--soft);font-size:17px}
+.styles{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;border:0;border-radius:6px;aspect-ratio:1.25;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:#2a2520;transition:transform .2s}
+.tile:hover{filter:brightness(.98)}
+.tile b{font-weight:400;font-size:18px;letter-spacing:.01em}
+.tile span{font-size:13px;opacity:.75}
+.tile[aria-pressed=true]{outline:2px solid #2a2520;outline-offset:-2px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="hero home">
+  <div class="wrap">
+    <div>
+      <h1 id="heroT">Find your scent, from shower to perfume</h1>
+      <p id="heroP">Search a scent you love. We show the shampoos, body washes, lotions, oils and perfumes that carry it, and what goes well together.</p>
+      <form class="sform" id="sform" role="search"><input type="search" id="q" placeholder="Search a scent or product, e.g. vanilla bean" aria-label="Search a scent or product"><button type="submit">Search</button></form>
+      <div class="hint">Try <button data-q="vanilla">vanilla</button><button data-q="coconut">coconut</button><button data-q="sea salt">sea salt</button><button data-q="sandalwood">sandalwood</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.newr{padding-block:32px 8px}
+.newr h2,.find h2{font-size:28px;margin-bottom:14px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.strip>*{scroll-snap-align:start}
+</style>
+<section class="newr home">
+  <div class="wrap">
+    <h2>New releases</h2>
+    <p class="small" style="margin:0">New launches will appear here automatically once the shop feeds are connected.</p>
+  </div>
+</section>
+
+<style>
+.sets{padding-block:32px 8px}
+.sets h2,.setspage h2{font-size:28px;margin-bottom:4px}
+.sets a,.setspage a{color:inherit}
+.sets h2 a{text-decoration:none}.sets h2 a:hover{text-decoration:underline}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border:1px solid var(--line);background:var(--card);border-radius:4px;font-size:22px;line-height:1}
+.setrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px;padding-bottom:6px}
+.setrow>*{scroll-snap-align:start}
+.setspage{display:none;padding-block:32px 48px;min-height:70vh}
+body.pg .home{display:none}body.pg .setspage{display:block}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:14px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.sw{display:flex;height:56px}.sw i{flex:1}
+.set .in{padding:14px 16px 16px;display:grid;gap:6px;flex:1}
+.set h3{font-size:19px;font-weight:400}
+.set ul{list-style:none;margin:0;padding:0;font-size:15px}
+.set li button{all:unset;cursor:pointer;display:block;padding:3px 0}
+.set li button:hover{text-decoration:underline}
+.set .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.set .ft button{border:1px solid var(--line);background:none;border-radius:4px;padding:6px 12px;min-height:40px;font-size:14px}
+</style>
+<section class="sets home">
+  <div class="wrap">
+    <div class="shead"><h2><a href="#sets">Ready-made sets <span aria-hidden="true">→</span></a></h2>
+      <span class="arrows"><button data-scroll="-1" aria-label="Previous sets">‹</button><button data-scroll="1" aria-label="Next sets">›</button></span></div>
+    <p class="small" style="margin:0">Products with matching notes, put together for you. Built from matching scent notes.</p>
+    <div class="setrow" id="setrow" tabindex="0" aria-label="Ready-made sets"></div>
+    <p class="small" style="margin:10px 0 0"><a href="#sets">See all sets</a></p>
+  </div>
+</section>
+<section class="setspage">
+  <div class="wrap">
+    <p class="small" style="margin:0 0 12px"><a href="#">← Back to Odora</a></p>
+    <h2>Ready-made sets</h2>
+    <p class="small" style="margin:0">Products with matching notes, put together for you. They follow your gender and country choice at the top. Built from matching scent notes.</p>
+    <div class="setgrid" id="setsAll"></div>
+  </div>
+</section>
+
+<style>
+.find{padding-block:36px 48px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1 1 240px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:10px 18px;min-height:44px;font-size:16px}
+.bar select{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:10px 14px;min-height:44px;font-size:16px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.hair{display:none;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hair.on{display:flex}
+.hair .pill{font-weight:500;padding:8px 14px}
+.fams{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fams .pill{font-weight:400;display:inline-flex;align-items:center;gap:8px}
+.fams .pill i{width:12px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.08)}
+.qnote{margin:0 0 12px;font-size:15px}
+.hair select{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:10px 14px;min-height:44px;font-size:16px}
+.note{font-size:14px;color:var(--soft);margin:0 0 14px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0}
+.ph{aspect-ratio:1.1;display:grid;place-items:center;position:relative}
+.bottle{width:26%;height:58%;border-radius:6px 6px 4px 4px;border:1px solid rgba(40,34,28,.35);position:relative}
+.bottle::before{content:"";position:absolute;left:32%;right:32%;top:-12%;height:12%;border:1px solid rgba(40,34,28,.35);border-bottom:0}
+.bottle.wide{width:38%;height:46%}
+.bottle.round{width:32%;height:44%;border-radius:4px}
+.badge{position:absolute;top:10px;left:10px;font-size:12px;background:rgba(255,255,255,.8);color:#3a332c;border-radius:3px;padding:2px 8px;font-weight:400;letter-spacing:.02em}
+.card .tx{padding:14px 16px 16px;display:grid;gap:2px}
+.card .nm{font-weight:400;font-size:17px;line-height:1.3}
+.g{display:inline-block;vertical-align:middle;margin-left:6px;font-size:12px;font-weight:400;letter-spacing:.03em;border:1px solid var(--line);color:var(--soft);border-radius:3px;padding:0 6px;line-height:1.6}
+h2 .g{font-size:13px;vertical-align:.4em}
+.card .br{font-size:14px;color:var(--soft)}
+.card .pr{margin-top:6px;font-size:15px}
+.card .na{margin-top:6px;font-size:14px;color:var(--soft)}
+.more{display:block;margin:24px auto 0}
+.empty{padding:40px 0;color:var(--soft)}
+.upd{margin-top:18px}
+</style>
+<section class="find home" id="find">
+  <div class="wrap">
+    <h2 id="findTitle">All products</h2>
+    <div class="cats" id="cats" role="group" aria-label="Product type"></div>
+    <div class="fams" id="tiles" role="group" aria-label="Scent families"></div>
+    <div class="bar">
+      <select id="maxp" aria-label="Price" hidden><option value="999">Any price</option></select>
+      <select id="sort" aria-label="Sort" hidden><option value="match">Best match</option></select>
+    </div>
+    <div class="bar">
+      <label class="chk" hidden><input type="checkbox" id="avail"> Only show products sold in my country</label>
+    </div>
+    <div class="bar" role="group" aria-label="Free from">
+      <span class="small">Free from:</span>
+      <label class="chk"><input type="checkbox" id="ffFrag"> Fragrance</label>
+      <label class="chk"><input type="checkbox" id="ffSulf"> Sulfates (SLS, SLES)</label>
+      <label class="chk"><input type="checkbox" id="ffMi"> MI / MCI</label>
+      <label class="chk"><input type="checkbox" id="ffForm"> Formaldehyde releasers</label>
+    </div>
+    <p class="note">If you have eczema, very sensitive skin or allergies, use these filters as a starting point only. Always check the full ingredient list on the packaging, and ask a doctor, dermatologist or pharmacist if you're unsure.</p>
+    <div class="hair" id="hair">
+      <span id="hc" role="group" aria-label="Hair concerns" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+    </div>
+    <p class="note" id="hairNote" hidden>Products for thinning-looking hair are cosmetics, and we only repeat what each brand says about them. For hair loss, please talk to a doctor or dermatologist.</p>
+    <div class="grid" id="grid"><p class="empty">Loading products…</p></div>
+    <button class="pill more" id="moreBtn">Show more</button>
+    <p class="small upd" id="upd"></p>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding-block:40px;margin-top:20px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+footer h3{font-size:18px;font-weight:500;margin-bottom:6px}
+footer p{margin:0;font-size:14px;color:var(--soft)}
+.copy{grid-column:1/-1;font-size:14px;color:var(--soft)}
+</style>
+<style>
+.info{display:none;padding-block:32px 56px;min-height:70vh}
+.info .wrap{max-width:760px}
+.info h2{font-size:32px;margin-bottom:14px}
+.info h3{font-size:20px;font-weight:400;margin:24px 0 6px}
+.info p,.info li{max-width:68ch}
+.info a{color:inherit}
+.blank{border-bottom:1px solid var(--soft);padding:0 2em;color:var(--soft)}
+body.ip .home,body.ip .setspage{display:none}
+body[data-page=about] #about,body[data-page=contact] #contact,body[data-page=privacy] #privacy,body[data-page=disclosure] #disclosure{display:block}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+footer nav a{color:inherit;min-height:32px;display:inline-flex;align-items:center}
+</style>
+<section class="info" id="about"><div class="wrap">
+  <p class="small"><a href="#">← Back to Odora</a></p>
+  <h2>About Odora</h2>
+  <p>Odora helps you find body care and fragrance by scent. Search for a scent you love, like vanilla, coconut or sea salt, and see the shampoos, body washes, lotions, oils and perfumes that carry it, plus products that go well together.</p>
+  <p>Odora is an independent project started by Maurice. We don't sell products ourselves. Once our shop partnerships are live, we'll link to trusted shops where you can buy each product.</p>
+  <h3>Where our information comes from</h3>
+  <p>Product names, sizes and ingredient lists come from <a href="https://world.openbeautyfacts.org">Open Beauty Facts</a>, an open database built by volunteers. Scent notes are taken from each product's own name. We correct obvious typos, but lists can still contain errors, so always check the packaging, especially if you have allergies.</p>
+</div></section>
+<section class="info" id="contact"><div class="wrap">
+  <p class="small"><a href="#">← Back to Odora</a></p>
+  <h2>Contact</h2>
+  <p>Questions, corrections or partnership requests? Email us at <a href="mailto:odora.teams@gmail.com">odora.teams@gmail.com</a>.</p>
+  <p>Spotted a wrong ingredient or scent? Please let us know. We fix errors as quickly as we can.</p>
+  <p>Odora is currently a personal, non-commercial project. Business details will be added here once shop partnerships begin.</p>
+</div></section>
+<section class="info" id="privacy"><div class="wrap">
+  <p class="small"><a href="#">← Back to Odora</a></p>
+  <h2>Privacy policy</h2>
+  <p>Odora is designed to collect as little as possible about you. Last updated: 20 December 2026.</p>
+  <h3>Who is responsible</h3>
+  <p>Odora, reachable at <a href="mailto:odora.teams@gmail.com">odora.teams@gmail.com</a>.</p>
+  <h3>What we collect</h3>
+  <p>We have no accounts, no advertising trackers, no analytics and no tracking cookies. Your saved list, recent choices and preferences are stored only in your own browser and are never sent to us. You can remove them at any time by clearing this site's data in your browser.</p>
+  <h3>Hosting</h3>
+  <p>The site is hosted by Netlify. To deliver the site securely, Netlify processes technical data such as your IP address in its server logs. See <a href="https://www.netlify.com/privacy/">Netlify's privacy policy</a>. Our fonts are stored on our own site, so no requests go to font providers.</p>
+  <h3>Links to other websites</h3>
+  <p>When you follow a link to another website, such as Open Beauty Facts or, later, a shop, that website's own privacy policy applies. Shops and affiliate networks may use cookies on their sites to record that you came from Odora.</p>
+  <h3>Your rights</h3>
+  <p>Under the GDPR you can ask what personal data we hold about you, and ask us to correct or delete it, by emailing us. You can also complain to your local data protection authority.</p>
+</div></section>
+<section class="info" id="disclosure"><div class="wrap">
+  <p class="small"><a href="#">← Back to Odora</a></p>
+  <h2>Affiliate disclosure</h2>
+  <p>Some links on Odora will be affiliate links. If you buy something after clicking one, the shop pays us a small commission. You pay the same price either way.</p>
+  <p>Commissions never decide what we show. Products are matched by their scent notes, and we also list products we earn nothing from. Prices and availability are set by the shops and can change, so always check the shop before you buy.</p>
+  <p>Shop links are not live yet. This page will be updated as partnerships start.</p>
+</div></section>
+
+<footer>
+  <div class="wrap">
+    <div><h3>Odora</h3><p>Find body care and fragrance by scent, and see what goes well together. No pressure, no pop-ups.</p></div>
+    <nav aria-label="Site information"><a href="#about">About</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a><a href="#disclosure">Affiliate disclosure</a></nav>
+    <p class="copy">© 2026 Odora · Product names and ingredients from <a href="https://world.openbeautyfacts.org" style="color:inherit">Open Beauty Facts</a>, available under the Open Database License (ODbL).</p>
+  </div>
+</footer>
+
+<style>
+dialog{border:0;padding:0;border-radius:8px;background:var(--bg);color:var(--ink);width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(20,18,16,.35)}
+.dx{position:sticky;top:0;display:flex;justify-content:flex-end;padding:10px;background:var(--bg);z-index:2}
+.dx button{border:0;background:none;font-size:15px;min-height:44px;padding:0 14px}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;padding:0 clamp(16px,3vw,32px) 28px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-self:start}
+.photos.one{grid-template-columns:1fr}
+.photos .ph{border-radius:6px}
+.pi{background:#fff;aspect-ratio:1!important;position:relative}
+.spr{position:absolute;inset:0;background-repeat:no-repeat}
+.pi>span{z-index:1}
+.ph .small{color:#7a746c}
+.photos .ph span{position:absolute;bottom:8px;font-size:12px;color:#3a332c;opacity:.7}
+.pd h2{font-size:32px;margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.meta span{border:1px solid var(--line);border-radius:3px;padding:3px 10px;font-size:14px;font-weight:400}
+.buy{border:1px solid var(--line);border-radius:6px;padding:14px;margin:16px 0;background:var(--card)}
+.buy .best{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.buy a.go{background:var(--ink);color:var(--bg);text-decoration:none;border-radius:4px;padding:10px 18px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.buy ul{list-style:none;padding:0;margin:10px 0 0;font-size:15px}
+.buy li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.buy li a{color:inherit}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sec{margin-top:22px}
+.sec h3{font-size:20px;font-weight:400;margin-bottom:8px}
+.ing{font-size:14px;color:var(--soft)}
+.ing mark{background:var(--acc);color:var(--accink);border-radius:4px;padding:0 3px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.pair{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px;text-align:left;display:grid;gap:2px}
+.pair b{font-weight:500}
+.pair small{color:var(--soft);font-size:13px}
+.heart{border:1px solid var(--line);background:var(--card);border-radius:3px;padding:4px 12px;font-size:13px;min-height:32px;justify-self:start;margin-top:6px}
+.heart[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.rv form{display:grid;gap:10px;max-width:460px}
+.rv select,.rv textarea,.rv input{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:10px;font-size:16px}
+@media(max-width:720px){.pd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="pdlg" aria-label="Product details"><div class="dx"><button id="pclose">Close</button></div><div id="pbody"></div></dialog>
+
+<style>
+#rdlg{width:min(620px,calc(100vw - 24px))}
+.rb{padding:0 clamp(16px,3vw,28px) 28px}
+.rb h2{font-size:30px;margin-bottom:6px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.step .ph{aspect-ratio:1;border-radius:4px}
+.step .bottle{height:58%}
+.step button{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:6px 12px;font-size:14px;min-height:36px}
+.step a{color:inherit;font-size:14px}
+.tot{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);font-weight:400}
+details.sug{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-top:10px;background:var(--card)}
+details.sug summary{cursor:pointer;min-height:28px}
+.sugrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.sugrow button{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:4px 12px;font-size:14px;min-height:36px}
+</style>
+<dialog id="rdlg" aria-label="Saved products"><div class="dx"><button id="rclose">Close</button></div><div class="rb" id="rbody"></div></dialog>
+
+<script>
+fetch('products.json').then(r=>r.json()).then(DATA=>{
+const LIVE_SHOPS=false; // switch to true once shop feeds are connected
+const FAM={vanilla:['Sweet & vanilla','#efe2cc','vanilla, honey, almond, cocoa'],coconut:['Coconut','#f2ede3','creamy, beachy'],citrus:['Citrus','#f5ebbd','bright, zesty'],floral:['Floral','#f3dde1','soft, flowery'],woody:['Woody','#e3d4c0','warm, earthy'],fresh:['Fresh','#d9eae6','clean, airy'],fruity:['Fruity','#f6dacd','juicy, playful'],spicy:['Spicy','#ebd2c0','cosy, warm'],musk:['Clean musk','#e6e4ea','skin-like, soft'],unscented:['Unscented','#eeedea','no added fragrance'],unstated:['Scent not stated','#efeeec','the brand doesn\'t name a scent']};
+const PAIR={vanilla:['coconut','woody','spicy','musk'],coconut:['vanilla','fruity','citrus'],citrus:['fresh','woody','floral'],floral:['musk','fruity','vanilla'],woody:['vanilla','spicy','citrus','fresh'],fresh:['citrus','woody','musk'],fruity:['floral','coconut','vanilla'],spicy:['woody','vanilla'],musk:['floral','vanilla','fresh'],unscented:[],unstated:[]};
+const ALL={citrus:['Limonene','Citral'],floral:['Linalool','Geraniol','Citronellol'],fresh:['Limonene','Linalool'],spicy:['Eugenol','Cinnamal'],vanilla:['Coumarin'],woody:['Hexyl Cinnamal'],fruity:['Limonene'],musk:['Benzyl Salicylate'],coconut:['Coumarin']};
+const CAT={shampoo:'Shampoo',bodywash:'Body wash',lotion:'Body lotion',oil:'Body oil',perfume:'Perfume'};
+const ORDER=['bodywash','shampoo','oil','lotion','perfume'];
+const SIZE={shampoo:'250 ml',bodywash:'400 ml',lotion:'200 ml',oil:'100 ml',perfume:'50 ml'};
+const GEN={w:'Women',m:'Men',u:'Unisex'};
+const gtag=p=>`<span class="g">${GEN[p.style]}</span>`;
+const STY={a:'All',w:'Women',m:'Men',u:'Unisex'};
+const PAGE={w:'women',m:'men',u:'unisex'};
+const HERO={a:['Find your scent, from shower to perfume','Search a scent you love. We show the shampoos, body washes, lotions, oils and perfumes that carry it, and what goes well together.','Ready-made sets'],w:['Women\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and perfumes made for women, plus unisex favourites, matched by scent.','Ready-made sets for women'],m:['Men\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and fragrances made for men, plus unisex favourites, matched by scent.','Ready-made sets for men'],u:['Unisex scents for everyone','Body care and fragrance made for anyone, from shower to perfume, matched by scent.','Unisex ready-made sets']};
+const HAIR={dandruff:'Anti-dandruff',coloured:'Colour-treated',thinning:'Hair fall'};
+const szs=p=>p.size?' · '+esc(p.size):'';
+const PAT={straight:['1a','1b','1c'],wavy:['2a','2b','2c'],curly:['3a','3b','3c'],coily:['4a','4b','4c']};
+const MIX=['p8','p18','p21'],DMDM=['p5'];
+const REG={EU:['€',1,['Notino','Lookfantastic','Douglas']],UK:['£',.86,['Lookfantastic','Boots','Notino']],US:['$',1.1,['Ulta','Sephora','Amazon']],CH:['CHF ',.95,['Notino','Douglas']],XX:['€',1,['Notino']]};
+const EUC='Austria Belgium Bulgaria Croatia Cyprus Czechia Denmark Estonia Finland France Germany Greece Hungary Ireland Italy Latvia Lithuania Luxembourg Malta Netherlands Poland Portugal Romania Slovakia Slovenia Spain Sweden'.split(' ');
+const CTRY=[['United Kingdom','UK','the UK'],['United States','US','the US'],...EUC.map(c=>[c,'EU',c]),['Switzerland','CH','Switzerland'],['Norway','XX','Norway'],['Other country','XX','your country']];
+const BASE={shampoo:'Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Glycerin, Sodium Chloride, Panthenol, Citric Acid',sfshampoo:'Aqua, Sodium Cocoyl Isethionate, Coco-Glucoside, Glycerin, Aloe Barbadensis Leaf Juice, Panthenol, Citric Acid',bodywash:'Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Glycerin, Sodium Chloride, Citric Acid',lotion:'Aqua, Glycerin, Caprylic/Capric Triglyceride, Cetearyl Alcohol, Butyrospermum Parkii Butter, Dimethicone, Phenoxyethanol',oil:'Caprylic/Capric Triglyceride, Prunus Amygdalus Dulcis Oil, Simmondsia Chinensis Seed Oil, Tocopherol',perfume:'Alcohol Denat., Aqua'};
+const TIER=/rituals|kérastase|kerastase|the body shop|boss|calvin klein|comme des|yves rocher|lattafa|natura/i;
+const BASEP={shampoo:5,bodywash:3.5,lotion:6,oil:9,perfume:28};
+const P=DATA.map(d=>{const k=+d.id.slice(1);const price=+(BASEP[d.cat]*(TIER.test(d.brand)?2.2:1)*(0.8+((k*37)%60)/100)).toFixed(2);return{...d,price,regs:d.regs.length?d.regs:['EU','UK','US','CH']}});
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+
+let st={style:'a',fam:null,cat:null,hair:null,shown:12,sets:8};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let routine=load('odora-routine',[]).filter(id=>byId[id]);
+let hidden=load('odora-hidden',[]);
+let hearts=load('odora-hearts',[]);
+let country=load('odora-country','Netherlands');if(!CTRY.some(c=>c[0]===country))country='Netherlands';
+$('region').innerHTML=`<optgroup label="Most used">${CTRY.slice(0,2).map(c=>`<option>${c[0]}</option>`).join('')}</optgroup><optgroup label="Europe">${CTRY.slice(2,-1).sort((a,b)=>a[0].localeCompare(b[0])).map(c=>`<option>${c[0]}</option>`).join('')}</optgroup><optgroup label="Elsewhere"><option>Other country</option></optgroup>`;
+$('region').value=country;
+const C=()=>CTRY.find(c=>c[0]===country);
+let region=C()[1];
+
+const today=new Date();
+const upd=`Prices and info last updated on ${today.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
+$('upd').textContent=LIVE_SHOPS?upd:'';
+
+const R=()=>REG[region];
+const sells=p=>!p.brandOnly&&(p.regs.includes(region)||(region==='XX'&&p.regs.length>0));
+const fmt=v=>R()[0]+(v*R()[1]).toFixed(2);
+const shops=p=>{if(!LIVE_SHOPS)return[];if(!sells(p))return[];const n=R()[2];const k=+p.id.slice(1);let l=n.map((s,i)=>({shop:s,price:p.price*(1+((k*7+i*13)%9-3)/100),i})).filter(x=>(k+x.i)%3!==0);if(!l.length)l=[{shop:n[0],price:p.price,i:0}];return l.sort((a,b)=>a.price-b.price)};
+const shape=c=>c==='perfume'?'round':c==='lotion'||c==='oil'?'wide':'';
+const ph=(p,extra='')=>`<div class="ph" style="background:${FAM[p.fam][1]}">${extra}<div class="bottle ${shape(p.cat)}"></div></div>`;
+
+function card(p){
+  const sh=shops(p);
+  const badge='';
+  const pr=p.brandOnly?`<div class="na">Available from the brand directly</div>`:sh.length?`<div class="pr">From ${fmt(sh[0].price)}</div>`:`<div class="na">${LIVE_SHOPS?'Not sold in '+esc(C()[2]):'Shop links coming soon'}</div>`;
+  return `<button class="card" data-id="${p.id}">${ph(p,badge?`<span class="badge">${badge}</span>`:'')}<div class="tx"><span class="nm">${esc(p.name)}${gtag(p)}</span><span class="br">${esc(p.brand)} · ${CAT[p.cat]}${szs(p)}</span>${pr}</div></button>`;
+}
+
+function matches(){
+  const q=$('q').value.trim().toLowerCase();
+  const max=+$('maxp').value;
+  let list=P.filter(p=>
+    (st.style==='a'||p.style===st.style||p.style==='u')&&
+    (!st.fam||p.fam===st.fam)&&(!st.cat||p.cat===st.cat)&&
+    (!st.hair||p.hair.includes(st.hair))&&
+    (!$('ffFrag').checked||!/parfum|fragrance|perfume/i.test(p.ing))&&(!$('ffSulf').checked||!/sulfate|sulphate/i.test(p.ing))&&
+    (!$('ffMi').checked||!/isothiazolinone/i.test(p.ing))&&(!$('ffForm').checked||!/dmdm hydantoin|quaternium-15|imidazolidinyl urea|diazolidinyl urea|bronopol/i.test(p.ing))&&
+    (!q||(p.notes.join(' ')+' '+FAM[p.fam][0]+' '+p.name+' '+p.brand+' '+CAT[p.cat]).toLowerCase().includes(q))&&
+    (!$('avail').checked||sells(p)||p.brandOnly)&&
+    (p.brandOnly||!sells(p)||p.price*R()[1]<=max));
+  const s=$('sort').value;
+  if(s==='low')list.sort((a,b)=>a.price-b.price);
+  if(s==='match'&&q)list.sort((a,b)=>(b.notes.join(' ').includes(q))-(a.notes.join(' ').includes(q)));
+  return list;
+}
+
+function render(){
+  document.documentElement.dataset.style=st.style;
+  $('styles').innerHTML=Object.entries(STY).map(([k,v])=>`<a class="navbtn" href="${k==='a'?'#':'#'+PAGE[k]}"${st.style===k?' aria-current="page"':''}>${v}</a>`).join('');
+  const H=HERO[st.style];$('heroT').textContent=H[0];$('heroP').textContent=H[1];document.querySelectorAll('.sets h2 a,.setspage h2').forEach(e=>e.firstChild.textContent=H[2]+' ');
+  $('tiles').innerHTML=Object.entries(FAM).filter(([k])=>k!=='unstated').map(([k,[n,c,d]])=>`<button class="pill" data-fam="${k}" aria-pressed="${st.fam===k}"><i style="background:${c}"></i>${n}</button>`).join('');
+  $('cats').innerHTML=[['','All'],...Object.entries(CAT)].map(([k,v])=>`<button class="pill" data-cat="${k}" aria-pressed="${(st.cat||'')===k}">${v}</button>`).join('');
+  const hairOn=st.cat==='shampoo';
+  $('hair').classList.toggle('on',hairOn);
+  $('hc').innerHTML=Object.entries(HAIR).map(([k,v])=>`<button class="pill" data-hair="${k}" aria-pressed="${st.hair===k}">${v}</button>`).join('');
+  $('hairNote').hidden=!(hairOn&&st.hair==='thinning');
+  const list=matches();
+  const t=[st.fam?FAM[st.fam][0]:null,st.cat?CAT[st.cat].toLowerCase()+'s':'products'].filter(Boolean).join(' ');
+  const qv=$('q').value.trim();$('findTitle').textContent=qv?`Results for “${qv}”`:(st.fam||st.cat)?t.charAt(0).toUpperCase()+t.slice(1):({a:'All products',w:'Women\'s and unisex products',m:'Men\'s and unisex products',u:'Unisex products'})[st.style];
+  $('grid').innerHTML=list.length?list.slice(0,st.shown).map(card).join(''):`<p class="empty">Nothing matches yet. Try another scent or clear a filter.</p>`;
+  const less=list.length<=st.shown&&st.shown>12;$('moreBtn').hidden=list.length<=12;$('moreBtn').textContent=less?'Show less':'Show more';$('moreBtn').dataset.less=less?'1':'';
+  renderSets();
+  $('rCount').textContent=routine.length;
+}
+
+function pairsFor(p,cat){
+  const NO=['unstated','unscented'];if(NO.includes(p.fam))return[];
+  return P.filter(o=>!NO.includes(o.fam)&&o.cat!==p.cat&&(!cat||o.cat===cat)&&(o.style==='u'||p.style==='u'||o.style===p.style)&&(sells(o)||o.brandOnly))
+    .map(o=>{const shared=o.notes.filter(n=>p.notes.some(m=>m.includes(n)||n.includes(m)));
+      const same=o.fam===p.fam,fits=PAIR[p.fam].includes(o.fam);
+      const sc=shared.length*3+(same?2:0)+(fits?1:0)+hearts.filter(h=>h===[p.id,o.id].sort().join('+')).length;
+      const reasons=[];
+      if(shared.length)reasons.push(`Shared notes: ${shared.join(', ')}`);
+      if(same)reasons.push(`Both are ${FAM[p.fam][0].toLowerCase()} scents (${FAM[p.fam][2]})`);
+      else if(fits)reasons.push(`${FAM[p.fam][0]} (${FAM[p.fam][2]}) and ${FAM[o.fam][0].toLowerCase()} (${FAM[o.fam][2]}) scents are a classic pairing`);
+      return{o,sc,why:reasons[0]||'',reasons}})
+    .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+}
+function matchList(p,cat){
+  const list=pairsFor(p,cat).filter(x=>!hidden.includes(x.o.id));
+  if(!list.length)return`<p class="small">No ${CAT[cat].toLowerCase()} matches yet${sells(p)?'':' in your country'}.</p>`;
+  return`<div class="pairs">${list.map(({o,reasons})=>{const k=[p.id,o.id].sort().join('+');return`<div class="pair"><button style="all:unset;cursor:pointer;display:grid;gap:2px" data-id="${o.id}"><b>${esc(o.name)}${gtag(o)}</b><small>${esc(o.brand)}${szs(o)}</small>${reasons.map(r=>`<small>${esc(r)}</small>`).join('')}</button><button class="heart" data-heart="${k}" aria-pressed="${hearts.includes(k)}">${hearts.includes(k)?'♥ Saved combo':'♡ Save combo'}</button></div>`}).join('')}</div>`;
+}
+
+function buildSets(){
+  const ok=o=>sells(o)&&(st.style==='a'||o.style===st.style||o.style==='u');
+  const seen=new Set(),out=[],use={};
+  for(const p of P.filter(ok)){if(p.fam==='unscented')continue;
+    for(const size of [3,4]){const picks=[p];
+      for(const x of pairsFor(p).filter(x=>x.sc>=1)){if(picks.length>=size)break;if(!ok(x.o)||picks.some(y=>y.cat===x.o.cat))continue;picks.push(x.o)}
+      if(picks.length<size)continue;
+      const key=picks.map(x=>x.id).sort().join('+');if(seen.has(key))continue;seen.add(key);
+      if(picks.some(x=>(use[x.id]||0)>=6))continue;picks.forEach(x=>use[x.id]=(use[x.id]||0)+1);
+      out.push(picks.sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)))}}
+  return out.sort((a,b)=>b.length-a.length).slice(0,72);
+}
+function setName(items){
+  const c={};items.forEach(p=>p.notes.filter(n=>n!=='fresh').forEach(n=>c[n]=(c[n]||0)+1));
+  let f=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2);
+  if(!f.length)f=[FAM[items[0].fam][0].toLowerCase()];
+  const t=f.join(' & ');return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function renderSets(){
+  const all=buildSets();
+  const html=items=>{const tot=items.reduce((t,p)=>t+(shops(p)[0]?.price||0),0);const ids=items.map(p=>p.id).join(',');const done=items.every(p=>routine.includes(p.id));
+    return`<div class="set"><div class="sw">${items.map(p=>`<i style="background:${FAM[p.fam][1]}"></i>`).join('')}</div><div class="in"><h3>${setName(items)}</h3><ul>${items.map(p=>`<li><button data-id="${p.id}">${esc(p.name)} <span class="small">· ${CAT[p.cat]}</span></button></li>`).join('')}</ul><div class="ft"><span>${items.length} products${tot?' · '+fmt(tot):''}</span><button data-saveset="${ids}">${done?'Saved':'Save set'}</button></div></div></div>`};
+  $('setrow').innerHTML=all.slice(0,12).map(html).join('');
+  $('setsAll').innerHTML=all.map(html).join('');
+}
+
+function openProduct(id){
+  const p=byId[id];const sh=shops(p);
+  const inR=routine.includes(id);
+  const hairInfo=p.hair.length?`<span>${p.hair.map(h=>HAIR[h]).join(', ')}</span>`:'';
+  const strength=(p.size?`<span>${esc(p.size)}</span>`:'')+hairInfo;
+  const buy=p.brandOnly?`<div class="buy"><b>Available from the brand directly</b><p class="small" style="margin:6px 0 0">We don't have a shop link for this one yet. Search for ${esc(p.brand)} online to buy it.</p></div>`:
+    sh.length?`<div class="buy"><div class="best"><span>Best price: <b>${fmt(sh[0].price)}</b> at ${esc(sh[0].shop)} · ships to ${esc(C()[2])}</span><a class="go" href="#" data-go="${esc(sh[0].shop)}">Go to ${esc(sh[0].shop)}</a></div><ul>${sh.slice(1).map(s=>`<li><span>${esc(s.shop)}</span><a href="#" data-go="${esc(s.shop)}">${fmt(s.price)}</a></li>`).join('')}</ul><p class="small" style="margin:8px 0 0">${upd}</p></div>`:
+    (LIVE_SHOPS?`<div class="buy"><b>Not sold in ${esc(C()[2])} by our partner shops</b><p class="small" style="margin:6px 0 0">It may still be available from other shops or the brand directly.</p></div>`:`<div class="buy"><b style="font-weight:500">Where to buy</b><p class="small" style="margin:6px 0 0">Shop links are coming soon. Until then, this product is widely sold in drugstores and online.</p></div>`);
+  const ing=esc(p.ing).replace(new RegExp('(^|, )('+(p.al.map(a=>a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')||'^$')+')(?=,|$| \\()','gi'),(m,a,b)=>`${a}<mark>${b}</mark>`);
+  const mcats=ORDER.filter(c=>c!==p.cat&&pairsFor(p,c).length);
+  $('pbody').innerHTML=`<div class="pd">
+    <div class="photos one">${ph(p)}</div>
+    <div>
+      <p class="small" style="margin:0">${esc(p.brand)} · ${CAT[p.cat]}</p>
+      <h2>${esc(p.name)}${gtag(p)}</h2>
+      <div class="meta"><span>${FAM[p.fam][0]}</span>${p.notes.filter(n=>n!=='no added fragrance').map(n=>`<span>${esc(n)}</span>`).join('')}${strength}</div>${p.notes.length&&p.fam!=='unscented'?'<p class="small" style="margin:0">Scent notes are taken from the product name.</p>':''}
+      ${buy}
+      <div class="acts"><button class="pill" id="addR" aria-pressed="${inR}">${inR?'Saved':'Save'}</button></div>
+    </div></div>
+    <div style="padding:0 clamp(16px,3vw,32px) 32px">
+    ${mcats.length?`<div class="sec"><h3>Layer it</h3><p class="small">Pick a product type to see everything that matches this ${CAT[p.cat].toLowerCase()}, and why.</p><div class="cats">${mcats.map(c=>`<button class="pill" data-match="${c}" aria-pressed="false">${CAT[c]}</button>`).join('')}</div><div id="mlist"></div></div>`:''}
+    <div class="sec"><h3>Ingredients</h3><p class="ing">${ing}</p>${p.unsure?`<p class="small">A few names in this list couldn't be checked automatically and may contain scanning typos. Check the packaging.</p>`:''}<p class="small">Ingredients as listed on <a href="https://world.openbeautyfacts.org/product/${esc(p.code)}" style="color:inherit">Open Beauty Facts</a>, entered by volunteers from the packaging, so they can contain errors. Highlighted: fragrance allergens that EU rules require on labels. Ingredients may change, always check the packaging, especially if you have allergies. If you have eczema or very sensitive skin, treat this list as a guide only and ask a doctor, dermatologist or pharmacist if unsure.</p></div>
+    <div class="sec rv"><h3>Community reviews</h3><p class="small">Reviews are coming soon. You'll be able to share how a product smells on you and what you pair it with.</p></div>
+    </div>`;
+  $('pbody').dataset.id=id;
+  if(!$('pdlg').open)$('pdlg').showModal();
+  $('pdlg').scrollTop=0;
+}
+
+function renderRoutine(){
+  const items=routine.map(id=>byId[id]).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));
+  let total=0,cur=true;
+  const rows=items.map(p=>{const sh=shops(p);if(sh.length)total+=sh[0].price;else cur=false;
+    return`<div class="step">${ph(p)}<div><b style="font-weight:400">${esc(p.name)}${gtag(p)}</b><div class="small">${CAT[p.cat]}${szs(p)} · ${sh.length?`${fmt(sh[0].price)} at ${esc(sh[0].shop)}`:p.brandOnly?'From the brand directly':LIVE_SHOPS?'Not sold in '+esc(C()[2]):'Shop links coming soon'}</div>${sh.length?`<a href="#" data-go="${esc(sh[0].shop)}">Buy at ${esc(sh[0].shop)}</a>`:''}</div><button data-rm="${p.id}">Remove</button></div>`}).join('');
+  let one='';
+  const sold=items.filter(p=>shops(p).length);
+  if(sold.length>1){
+    const by={};sold.forEach(p=>shops(p).forEach(x=>{(by[x.shop]=by[x.shop]||{n:0,t:0,ids:[]});by[x.shop].n++;by[x.shop].t+=x.price;by[x.shop].ids.push(p.id)}));
+    const [shop,b]=Object.entries(by).sort((a,c)=>c[1].n-a[1].n||a[1].t-c[1].t)[0];
+    const miss=sold.filter(p=>!b.ids.includes(p.id));
+    const cart=CARTSHOPS.includes(shop)&&b.n>1;
+    one=`<div class="buy" style="margin-top:14px"><b style="font-weight:500">Buy it all in one place</b><p style="margin:6px 0 10px">${b.n===sold.length?`All ${b.n}`:`${b.n} of ${sold.length}`} at ${esc(shop)} for ${fmt(b.t)}${miss.length?`. ${miss.map(p=>esc(p.name)).join(', ')} ${miss.length>1?'are':'is'} sold elsewhere.`:''}</p>${cart?`<a class="go" href="#" data-go="${esc(shop)}">Add ${b.n} items to your ${esc(shop)} basket</a> <span class="small">one click, then check out at ${esc(shop)}</span>`:`<a class="go" href="#" data-go="${esc(shop)}">Go to ${esc(shop)}</a>`}</div>`;
+  }
+  const have=new Set(items.map(p=>p.cat));
+  const sug=[];
+  items.forEach(p=>pairsFor(p).forEach(x=>{if(!have.has(x.o.cat)&&!hidden.includes(x.o.id)&&!routine.includes(x.o.id)&&!sug.some(s=>s.o.id===x.o.id))sug.push(x)}));
+  $('rbody').innerHTML=`<h2>Saved</h2><p class="small">Your products, in the order you'd use them. Every step is optional.</p>
+    ${one}${items.length?rows+(total?`<div class="tot"><span>Total${cur?'':' (where sold)'}</span><span>${fmt(total)}</span></div>`:''):'<p class="small" style="padding:20px 0">Nothing saved yet. Open any product and save it here.</p>'}
+    ${sug.length?`<details class="sug"><summary>Want something to go with it?</summary>${sug.slice(0,4).map(({o,why})=>`<div class="sugrow"><span>${esc(o.name)}<br><span class="small">${CAT[o.cat]} · ${esc(why)}</span></span><span style="display:flex;gap:6px"><button data-add="${o.id}">Add</button><button data-hide="${o.id}">No thanks</button></span></div>`).join('')}</details>`:''}
+    ${items.length?`<p class="small" style="margin-top:14px"><button id="shareList" style="all:unset;cursor:pointer;text-decoration:underline">Copy a link to this list</button> <span id="shareMsg"></span></p><input id="shareOut" readonly hidden style="width:100%;border:1px solid var(--line);border-radius:4px;padding:8px;font-size:14px;background:var(--card)">`:''}
+    <p class="small" style="margin-top:14px">${upd}</p>`;
+}
+function showShared(ids){
+  const items=ids.map(i=>byId[i]).filter(Boolean).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));if(!items.length)return;
+  $('rbody').innerHTML=`<h2>A shared list</h2><p class="small">Someone shared these products with you.</p>${items.map(p=>`<div class="step">${ph(p)}<div><button data-id="${p.id}" style="all:unset;cursor:pointer">${esc(p.name)}${gtag(p)}</button><div class="small">${CAT[p.cat]}${szs(p)}</div></div><span></span></div>`).join('')}<p style="margin-top:14px"><button class="pill" data-saveset="${items.map(p=>p.id).join(',')}">Add these to my saved list</button></p>`;
+  if(!$('rdlg').open)$('rdlg').showModal();
+}
+const CARTSHOPS=['Amazon']; // shops that let affiliates fill a basket with several products in one click
+const SITE=location.origin+location.pathname;
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;
+  const d=b.dataset;
+  if(d.saveset){d.saveset.split(',').forEach(i=>{if(!routine.includes(i))routine.push(i)});save('odora-routine',routine);b.textContent='Saved';render();if($('rdlg').open&&!b.closest('.set'))renderRoutine()}
+  else if(d.scroll){const r=$('setrow');r.scrollBy({left:d.scroll*r.clientWidth*.8,behavior:'smooth'})}
+  else if(b.id==='shareList'){const url=SITE+'#list-'+routine.join('-');const o=$('shareOut');o.value=url;navigator.clipboard?.writeText(url).then(()=>{$('shareMsg').textContent='Link copied'},()=>{o.hidden=false;o.select()})??(o.hidden=false)}
+  else if(d.match){const p=byId[$('pbody').dataset.id];const on=b.getAttribute('aria-pressed')==='true';document.querySelectorAll('[data-match]').forEach(x=>x.setAttribute('aria-pressed','false'));if(!on){b.setAttribute('aria-pressed','true');$('mlist').innerHTML=matchList(p,d.match)}else $('mlist').innerHTML=''}
+  else if(d.style){st.style=d.style;st.shown=12;render()}
+  else if(d.fam){st.fam=st.fam===d.fam?null:d.fam;st.shown=12;render()}
+  else if(d.q){$('q').value=d.q;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
+  else if(d.cat!==undefined){st.cat=d.cat||null;st.hair=null;st.shown=12;render()}
+  else if(d.hair){st.hair=st.hair===d.hair?null:d.hair;render()}
+  else if(d.heart){hearts=hearts.includes(d.heart)?hearts.filter(h=>h!==d.heart):[...hearts,d.heart];save('odora-hearts',hearts);b.setAttribute('aria-pressed',hearts.includes(d.heart));b.textContent=hearts.includes(d.heart)?'♥ Saved combo':'♡ Save combo'}
+  else if(d.go){e.preventDefault();b.textContent='Taking you to '+d.go+'… (demo)'}
+  else if(d.rm){routine=routine.filter(i=>i!==d.rm);save('odora-routine',routine);renderRoutine();render()}
+  else if(d.add){routine.push(d.add);save('odora-routine',routine);renderRoutine();render()}
+  else if(d.hide){hidden.push(d.hide);save('odora-hidden',hidden);renderRoutine()}
+  else if(d.id){openProduct(d.id)}
+  else if(b.id==='addR'){const id=$('pbody').dataset.id;routine=routine.includes(id)?routine.filter(i=>i!==id):[...routine,id];save('odora-routine',routine);b.setAttribute('aria-pressed',routine.includes(id));b.textContent=routine.includes(id)?'Saved':'Save';render()}
+  else if(b.id==='moreBtn'){if(b.dataset.less){st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}else{st.shown+=12;render()}}
+  else if(b.id==='pclose')$('pdlg').close();
+  else if(b.id==='rclose')$('rdlg').close();
+  else if(b.id==='openRoutine'){renderRoutine();$('rdlg').showModal()}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='sform'){e.preventDefault();st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'});return}if(e.target.id==='rvf'){e.preventDefault();$('rvmsg').textContent='Thank you. Reviews are checked before they appear (demo, nothing was sent).';e.target.reset()}});
+['q','maxp','sort','avail','ffFrag','ffSulf','ffMi','ffForm'].forEach(i=>$(i).addEventListener('input',()=>{st.shown=12;render()}));
+$('region').addEventListener('change',e=>{country=e.target.value;region=C()[1];save('odora-country',country);render()});
+addEventListener('claude:export',e=>e.detail.setRows('#grid',P.map(p=>({Product:p.name,Brand:p.brand,Type:CAT[p.cat],Scent:FAM[p.fam][0],Notes:p.notes.join(', '),'Sold in':p.brandOnly?'Brand only':p.regs.join(', ')}))));
+render();
+const readHash=()=>{const h=location.hash;const ip=['about','contact','privacy','disclosure'].find(x=>'#'+x===h)||'';if(ip!==(document.body.dataset.page||'')){document.body.dataset.page=ip;document.body.classList.toggle('ip',!!ip);scrollTo(0,0)}if(ip)return;const sk=Object.keys(PAGE).find(k=>'#'+PAGE[k]===h);if(sk||h===''||h==='#'){const ns=sk||'a';if(ns!==st.style){st.style=ns;st.shown=12;render();scrollTo(0,0)}}const pg=h==='#sets';if(pg!==document.body.classList.contains('pg')){document.body.classList.toggle('pg',pg);scrollTo(0,0)}const m=h.match(/^#list-([a-z0-9-]+)$/);if(m)showShared(m[1].split('-'))};
+$('setrow').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$('setrow').scrollBy({left:(e.key==='ArrowRight'?1:-1)*$('setrow').clientWidth*.8,behavior:'smooth'})}});
+readHash();addEventListener('hashchange',readHash);
+}).catch(e=>{document.getElementById('grid').textContent='Products could not be loaded. Please refresh.';console.error(e)});
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
