@@ -85,12 +85,12 @@ header select{border:1px solid var(--line);background:transparent;border-radius:
   <div class="wrap">
     <h1 id="heroT">Find your scent, from shower to perfume</h1>
     <div class="guide">
-        <div><h2>What we do</h2><p id="heroP">Search a scent you love. We show the shampoos, body washes, lotions, oils and perfumes that carry it, and what goes well together.</p></div>
-        <div><h2>How layering works</h2><p>Layering means using products that share a scent, like a vanilla body wash, lotion and perfume, or scents that sit well together, like citrus and wood. Instead of clashing, they build on each other, so your routine smells like one idea. It's about taste, not rules.</p></div>
-        <div><h2>Your skin comes first</h2><p>If you have sensitive skin, eczema, allergies or another skin condition, check the ingredients and ask a dermatologist or pharmacist before trying something new. We're not doctors, and nothing on this site is medical advice.</p></div>
+        <div><h2>What we do</h2><p id="heroP">Search by scent to find shampoos, body washes, lotions, oils and perfumes that carry it, along with the products that pair well with them.</p></div>
+        <div><h2>How layering works</h2><p>Layering means using products with the same or complementary scents, such as a vanilla body wash, lotion and perfume, or citrus paired with woody notes. Used together, they create one consistent scent across your whole routine, rather than several that compete.</p></div>
+        <div><h2>Your skin comes first</h2><p>If you have sensitive skin, eczema, allergies or any other skin condition, review the full ingredient list and consult a dermatologist or pharmacist before using a new product. Evodelle provides general product information only and does not give medical advice.</p></div>
     </div>
     <div class="searchcard">
-      <h2>Start with a scent you love</h2>
+      <h2>Search by scent</h2>
       <form class="sform" id="sform" role="search"><input type="search" id="q" placeholder="e.g. vanilla bean" aria-label="Search a scent or product"><button type="submit">Search</button></form>
       <div class="hint">Try <button data-q="vanilla">vanilla</button><button data-q="coconut">coconut</button><button data-q="sea salt">sea salt</button><button data-q="sandalwood">sandalwood</button></div>
     </div>
@@ -354,7 +354,7 @@ const GEN={w:'Women',m:'Men',u:'Unisex'};
 const gtag=p=>`<span class="g">${GEN[p.style]}</span>`;
 const STY={a:'All',w:'Women',m:'Men',u:'Unisex'};
 const PAGE={w:'women',m:'men',u:'unisex'};
-const HERO={a:['Find your scent, from shower to perfume','Search a scent you love. We show the shampoos, body washes, lotions, oils and perfumes that carry it, and what goes well together.','Ready-made sets'],w:['Women\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and perfumes made for women, plus unisex favourites, matched by scent.','Ready-made sets for women'],m:['Men\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and fragrances made for men, plus unisex favourites, matched by scent.','Ready-made sets for men'],u:['Unisex scents for everyone','Body care and fragrance made for anyone, from shower to perfume, matched by scent.','Unisex ready-made sets']};
+const HERO={a:['Find your scent, from shower to perfume','Search by scent to find shampoos, body washes, lotions, oils and perfumes that carry it, along with the products that pair well with them.','Ready-made sets'],w:['Women\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and perfumes made for women, plus unisex favourites, matched by scent.','Ready-made sets for women'],m:['Men\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and fragrances made for men, plus unisex favourites, matched by scent.','Ready-made sets for men'],u:['Unisex scents for everyone','Body care and fragrance made for anyone, from shower to perfume, matched by scent.','Unisex ready-made sets']};
 const HAIR={dandruff:'Anti-dandruff',coloured:'Colour-treated',thinning:'Hair fall'};
 const szs=p=>p.size?' · '+esc(p.size):'';
 const PAT={straight:['1a','1b','1c'],wavy:['2a','2b','2c'],curly:['3a','3b','3c'],coily:['4a','4b','4c']};
