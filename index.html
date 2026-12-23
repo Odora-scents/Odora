@@ -113,6 +113,27 @@ body.homep .lead,body.sec .guide{display:none}
 .strip>*{scroll-snap-align:start}
 </style>
 <style>
+.paths2{padding-block:8px 48px}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.path{border:1px solid var(--line);border-radius:10px;padding:clamp(24px,3vw,36px);background:var(--card)}
+.path.alt{background:color-mix(in srgb,var(--acc) 35%,var(--card))}
+.path h3{font-size:28px;font-weight:300;margin-bottom:8px}
+.path p{color:var(--soft);margin:0 0 20px;max-width:44ch}
+.path .btn{display:inline-flex;align-items:center;min-height:44px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:0 22px;font:inherit;font-weight:500;text-decoration:none;cursor:pointer}
+.path .btn.o{background:transparent;color:var(--ink)}
+body.sec .paths2{display:none}
+@media(max-width:760px){.paths{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="paths2 home">
+  <div class="wrap">
+    <div class="paths">
+      <div class="path"><h3>Looking for one product?</h3><p>Search or browse shampoos, body washes, lotions, oils and perfumes by the scent you like.</p><button class="btn" id="browseAll2">Browse products</button></div>
+      <div class="path alt"><h3>Building a routine?</h3><p>See which products layer well together, or start from a ready-made routine.</p><a class="btn o" href="#sets">See routines</a></div>
+    </div>
+  </div>
+</section>
+
+<style>
 .gocards{padding-block:36px 4px}
 .gocards .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .gocard{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:8px;padding:22px 22px 20px;background:var(--card);transition:border-color .2s}
@@ -608,7 +629,7 @@ document.addEventListener('click',e=>{
   else if(d.hide){hidden.push(d.hide);save('evodelle-hidden',hidden);renderRoutine()}
   else if(d.id){openProduct(d.id)}
   else if(b.id==='addR'){const id=$('pbody').dataset.id;routine=routine.includes(id)?routine.filter(i=>i!==id):[...routine,id];save('evodelle-routine',routine);b.setAttribute('aria-pressed',routine.includes(id));b.textContent=routine.includes(id)?'Saved':'Save';render()}
-  else if(b.id==='browseAll'){$('q').value='';st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
+  else if(b.id==='browseAll'||b.id==='browseAll2'){$('q').value='';st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
   else if(b.id==='clearQ'){$('q').value='';$('hq').value='';st.fam=null;st.cat=null;st.hair=null;st.searched=false;st.shown=12;render();scrollTo({top:0,behavior:'smooth'})}
   else if(b.id==='moreBtn'){if(b.dataset.less){st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}else{st.shown+=12;render()}}
   else if(b.id==='pclose')$('pdlg').close();
