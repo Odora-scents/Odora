@@ -57,14 +57,19 @@ header select{border:1px solid var(--line);background:transparent;border-radius:
 
 <style>
 .hero{padding-block:clamp(28px,5vw,64px) 8px}
-.hero .wrap{max-width:860px;text-align:center}
-.sform{display:flex;gap:8px;margin:28px auto 12px;max-width:680px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"title card" "guide card";column-gap:clamp(28px,5vw,72px);row-gap:26px;align-items:start}
+.hero h1{grid-area:title}.guide{grid-area:guide}.searchcard{grid-area:card}
+.guide{display:grid;gap:18px;border-left:1px solid var(--line);padding-left:20px}
+.guide h2{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:4px}
+.guide p{margin:0;max-width:58ch;font-size:16px;color:var(--soft)}
+.searchcard{background:color-mix(in srgb,var(--acc) 30%,var(--card));border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3vw,32px);position:sticky;top:96px}
+.searchcard h2{font-size:24px;margin-bottom:4px}
+.sform{display:flex;gap:8px;margin:18px 0 12px}
 .sform input{flex:1;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:0 20px;min-height:56px;font-size:18px;font-weight:300}
 .sform button{border:0;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 24px;min-height:56px;font-size:16px;font-weight:500}
 .hint{font-size:15px;color:var(--soft)}
 .hint button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin:0 4px}
 .hero h1{font-size:clamp(34px,4.2vw,48px);line-height:1.1;letter-spacing:-.005em}
-.hero p{max-width:46ch;margin-inline:auto;color:var(--soft);font-size:17px}
 .styles{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{position:relative;border:0;border-radius:6px;aspect-ratio:1.25;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:#2a2520;transition:transform .2s}
@@ -72,15 +77,21 @@ header select{border:1px solid var(--line);background:transparent;border-radius:
 .tile b{font-weight:400;font-size:18px;letter-spacing:.01em}
 .tile span{font-size:13px;opacity:.75}
 .tile[aria-pressed=true]{outline:2px solid #2a2520;outline-offset:-2px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "card" "guide"}.searchcard{position:static}}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="hero home">
   <div class="wrap">
-    <div>
-      <h1 id="heroT">Find your scent, from shower to perfume</h1>
-      <p id="heroP">Search a scent you love. We show the shampoos, body washes, lotions, oils and perfumes that carry it, and what goes well together.</p>
-      <form class="sform" id="sform" role="search"><input type="search" id="q" placeholder="Search a scent or product, e.g. vanilla bean" aria-label="Search a scent or product"><button type="submit">Search</button></form>
+    <h1 id="heroT">Find your scent, from shower to perfume</h1>
+    <div class="guide">
+        <div><h2>What we do</h2><p id="heroP">Search a scent you love. We show the shampoos, body washes, lotions, oils and perfumes that carry it, and what goes well together.</p></div>
+        <div><h2>How layering works</h2><p>Layering means using products that share a scent, like a vanilla body wash, lotion and perfume, or scents that sit well together, like citrus and wood. Instead of clashing, they build on each other, so your routine smells like one idea. It's about taste, not rules.</p></div>
+        <div><h2>Your skin comes first</h2><p>If you have sensitive skin, eczema, allergies or another skin condition, check the ingredients and ask a dermatologist or pharmacist before trying something new. We're not doctors, and nothing on this site is medical advice.</p></div>
+    </div>
+    <div class="searchcard">
+      <h2>Start with a scent you love</h2>
+      <form class="sform" id="sform" role="search"><input type="search" id="q" placeholder="e.g. vanilla bean" aria-label="Search a scent or product"><button type="submit">Search</button></form>
       <div class="hint">Try <button data-q="vanilla">vanilla</button><button data-q="coconut">coconut</button><button data-q="sea salt">sea salt</button><button data-q="sandalwood">sandalwood</button></div>
     </div>
   </div>
