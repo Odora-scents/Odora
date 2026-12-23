@@ -37,7 +37,9 @@ button{cursor:pointer}
 <style>
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap}
-.logo{font-size:28px;font-weight:300;letter-spacing:.04em}
+.logo{font-size:28px;font-weight:300;letter-spacing:.04em;color:inherit;text-decoration:none}
+.hsearch input{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:0 14px;min-height:40px;width:min(220px,40vw);font-size:15px;font-weight:300}
+body.homep:not(.searched) .hsearch{visibility:hidden}
 header .styles{display:flex;gap:14px;flex-wrap:wrap;margin:0 auto 0 12px}
 header select{border:1px solid var(--line);background:transparent;border-radius:4px;padding:8px 12px;min-height:44px;font-size:16px;font-weight:300}
 .navbtn{border:0;background:none;font-weight:300;font-size:16px;min-height:44px;padding:0 4px;border-bottom:1px solid transparent;color:inherit;text-decoration:none;display:inline-flex;align-items:center}
@@ -48,17 +50,20 @@ header select{border:1px solid var(--line);background:transparent;border-radius:
 </style>
 <header>
   <div class="wrap">
-    <div class="logo">Evodelle</div>
+    <a class="logo" href="#" aria-label="Evodelle home">Evodelle</a>
     <div class="styles" id="styles" role="group" aria-label="Scent style"></div>
     <select id="region" aria-label="Your country" hidden></select>
+    <form class="hsearch" id="hform" role="search"><input type="search" id="hq" placeholder="Search a scent" aria-label="Search a scent or product"></form>
     <button class="navbtn" id="openRoutine">Saved (<span id="rCount">0</span>)</button>
   </div>
 </header>
 
 <style>
 .hero{padding-block:clamp(28px,5vw,64px) 8px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"title card" "guide card";column-gap:clamp(28px,5vw,72px);row-gap:26px;align-items:start}
-.hero h1{grid-area:title}.guide{grid-area:guide}.searchcard{grid-area:card}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"title card" "guide card";grid-template-rows:auto 1fr;column-gap:clamp(28px,5vw,72px);row-gap:26px;align-items:start}
+.hero h1{grid-area:title}.guide,.lead{grid-area:guide}.searchcard{grid-area:card}
+.lead{margin:0;max-width:52ch;font-size:18px;color:var(--soft)}
+body.homep .lead,body.sec .guide{display:none}
 .guide{display:grid;gap:18px;border-left:1px solid var(--line);padding-left:20px}
 .guide h2{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:4px}
 .guide p{margin:0;max-width:58ch;font-size:16px;color:var(--soft)}
@@ -78,21 +83,25 @@ header select{border:1px solid var(--line);background:transparent;border-radius:
 .tile span{font-size:13px;opacity:.75}
 .tile[aria-pressed=true]{outline:2px solid #2a2520;outline-offset:-2px}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "card" "guide"}.searchcard{position:static}}
+@media(max-width:860px){body.sec .hero .wrap{grid-template-areas:"title" "guide" "card"}}
+@media(max-width:700px){body:not(.searched) .hsearch{display:none}}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="hero home">
   <div class="wrap">
     <h1 id="heroT">Find your scent, from shower to perfume</h1>
+    <p class="lead" id="heroL"></p>
     <div class="guide">
         <div><h2>What we do</h2><p id="heroP">Search by scent to find shampoos, body washes, lotions, oils and perfumes that carry it, along with the products that pair well with them.</p></div>
         <div><h2>How layering works</h2><p>Layering means using products with the same or complementary scents, such as a vanilla body wash, lotion and perfume, or citrus paired with woody notes. Used together, they create one consistent scent across your whole routine, rather than several that compete.</p></div>
         <div><h2>Your skin comes first</h2><p>If you have sensitive skin, eczema, allergies or any other skin condition, review the full ingredient list and consult a dermatologist or pharmacist before using a new product. Evodelle provides general product information only and does not give medical advice.</p></div>
     </div>
     <div class="searchcard">
-      <h2>Search by scent</h2>
+      <h2 id="scT">Search by scent</h2>
       <form class="sform" id="sform" role="search"><input type="search" id="q" placeholder="e.g. vanilla bean" aria-label="Search a scent or product"><button type="submit">Search</button></form>
       <div class="hint">Try <button data-q="vanilla">vanilla</button><button data-q="coconut">coconut</button><button data-q="sea salt">sea salt</button><button data-q="sandalwood">sandalwood</button></div>
+      <p class="small" style="margin:12px 0 0"><button class="linkbtn" id="browseAll">Browse all products</button></p>
     </div>
   </div>
 </section>
@@ -103,6 +112,30 @@ header select{border:1px solid var(--line);background:transparent;border-radius:
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .strip>*{scroll-snap-align:start}
 </style>
+<style>
+.gocards{padding-block:36px 4px}
+.gocards .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gocard{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:8px;padding:22px 22px 20px;background:var(--card);transition:border-color .2s}
+.gocard:hover{border-color:var(--soft)}
+.gocard b{display:block;font-weight:300;font-size:26px;margin-bottom:4px}
+.gocard span{font-size:15px;color:var(--soft)}
+.gocard.w{background:color-mix(in srgb,#faf3ea 70%,var(--card))}.gocard.m{background:color-mix(in srgb,#eef2f0 70%,var(--card))}.gocard.u{background:color-mix(in srgb,#f6f0e0 70%,var(--card))}
+@media(max-width:700px){.gocards .row{grid-template-columns:minmax(0,1fr)}}
+.linkbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+body.sec .gocards,body.sec .newr,body.homep .sets{display:none}
+body:not(.searched) #find{display:none}
+.clearq{margin-left:12px;font-size:15px}
+</style>
+<section class="gocards home">
+  <div class="wrap">
+    <div class="row">
+      <a class="gocard w" href="#women"><b>Women →</b><span>Body care and fragrance for women, plus unisex favourites, with ready-made routines.</span></a>
+      <a class="gocard m" href="#men"><b>Men →</b><span>Body care and fragrance for men, plus unisex favourites, with ready-made routines.</span></a>
+      <a class="gocard u" href="#unisex"><b>Unisex →</b><span>Scents made for anyone, from shower to perfume, with ready-made routines.</span></a>
+    </div>
+  </div>
+</section>
+
 <section class="newr home">
   <div class="wrap">
     <h2>New releases</h2>
@@ -135,18 +168,18 @@ body.pg .home{display:none}body.pg .setspage{display:block}
 </style>
 <section class="sets home">
   <div class="wrap">
-    <div class="shead"><h2><a href="#sets">Ready-made sets <span aria-hidden="true">→</span></a></h2>
-      <span class="arrows"><button data-scroll="-1" aria-label="Previous sets">‹</button><button data-scroll="1" aria-label="Next sets">›</button></span></div>
-    <p class="small" style="margin:0">Products with matching notes, put together for you. Built from matching scent notes.</p>
-    <div class="setrow" id="setrow" tabindex="0" aria-label="Ready-made sets"></div>
-    <p class="small" style="margin:10px 0 0"><a href="#sets">See all sets</a></p>
+    <div class="shead"><h2><a href="#sets">Ready-made routines <span aria-hidden="true">→</span></a></h2>
+      <span class="arrows"><button data-scroll="-1" aria-label="Previous routines">‹</button><button data-scroll="1" aria-label="Next routines">›</button></span></div>
+    <p class="small" style="margin:0">A shampoo, body wash, oil or lotion and more, matched by scent notes so they layer well together.</p>
+    <div class="setrow" id="setrow" tabindex="0" aria-label="Ready-made routines"></div>
+    <p class="small" style="margin:10px 0 0"><a href="#sets">See all routines</a></p>
   </div>
 </section>
 <section class="setspage">
   <div class="wrap">
     <p class="small" style="margin:0 0 12px"><a href="#">← Back to Evodelle</a></p>
-    <h2>Ready-made sets</h2>
-    <p class="small" style="margin:0">Products with matching notes, put together for you. They follow your gender and country choice at the top. Built from matching scent notes.</p>
+    <h2>Ready-made routines</h2>
+    <p class="small" style="margin:0">Products with matching notes, put together for you. Matched by scent notes so they layer well together.</p>
     <div class="setgrid" id="setsAll"></div>
   </div>
 </section>
@@ -190,7 +223,7 @@ h2 .g{font-size:13px;vertical-align:.4em}
 </style>
 <section class="find home" id="find">
   <div class="wrap">
-    <h2 id="findTitle">All products</h2>
+    <h2 id="findTitle">All products</h2><p class="small" style="margin:-6px 0 14px"><button class="linkbtn" id="clearQ">Clear search</button></p>
     <div class="cats" id="cats" role="group" aria-label="Product type"></div>
     <div class="fams" id="tiles" role="group" aria-label="Scent families"></div>
     <div class="bar">
@@ -354,7 +387,7 @@ const GEN={w:'Women',m:'Men',u:'Unisex'};
 const gtag=p=>`<span class="g">${GEN[p.style]}</span>`;
 const STY={a:'All',w:'Women',m:'Men',u:'Unisex'};
 const PAGE={w:'women',m:'men',u:'unisex'};
-const HERO={a:['Find your scent, from shower to perfume','Search by scent to find shampoos, body washes, lotions, oils and perfumes that carry it, along with the products that pair well with them.','Ready-made sets'],w:['Women\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and perfumes made for women, plus unisex favourites, matched by scent.','Ready-made sets for women'],m:['Men\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and fragrances made for men, plus unisex favourites, matched by scent.','Ready-made sets for men'],u:['Unisex scents for everyone','Body care and fragrance made for anyone, from shower to perfume, matched by scent.','Unisex ready-made sets']};
+const HERO={a:['Find your scent, from shower to perfume','Search by scent to find shampoos, body washes, lotions, oils and perfumes that carry it, along with the products that pair well with them.','Ready-made routines'],w:['Women\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and perfumes made for women, plus unisex favourites, matched by scent.','Ready-made routines for women'],m:['Men\'s body care and fragrance, by scent','Shampoos, body washes, lotions, oils and fragrances made for men, plus unisex favourites, matched by scent.','Ready-made routines for men'],u:['Unisex scents for everyone','Body care and fragrance made for anyone, from shower to perfume, matched by scent.','Unisex ready-made routines']};
 const HAIR={dandruff:'Anti-dandruff',coloured:'Colour-treated',thinning:'Hair fall'};
 const szs=p=>p.size?' · '+esc(p.size):'';
 const PAT={straight:['1a','1b','1c'],wavy:['2a','2b','2c'],curly:['3a','3b','3c'],coily:['4a','4b','4c']};
@@ -370,7 +403,7 @@ const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 
-let st={price:null,style:'a',fam:null,cat:null,hair:null,shown:12,sets:8};
+let st={searched:false,price:null,style:'a',fam:null,cat:null,hair:null,shown:12,sets:8};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let routine=load('evodelle-routine',[]).filter(id=>byId[id]);
@@ -425,8 +458,8 @@ function matches(){
 function render(){
   drawPrices();
   document.documentElement.dataset.style=st.style;
-  $('styles').innerHTML=Object.entries(STY).map(([k,v])=>`<a class="navbtn" href="${k==='a'?'#':'#'+PAGE[k]}"${st.style===k?' aria-current="page"':''}>${v}</a>`).join('');
-  const H=HERO[st.style];$('heroT').textContent=H[0];$('heroP').textContent=H[1];document.querySelectorAll('.sets h2 a,.setspage h2').forEach(e=>e.firstChild.textContent=H[2]+' ');
+  $('styles').innerHTML=Object.entries(STY).filter(([k])=>k!=='a').map(([k,v])=>`<a class="navbtn" href="${k==='a'?'#':'#'+PAGE[k]}"${st.style===k?' aria-current="page"':''}>${v}</a>`).join('');
+  const H=HERO[st.style];$('heroT').textContent=H[0];$('heroL').textContent=H[1];document.body.classList.toggle('homep',st.style==='a');document.body.classList.toggle('sec',st.style!=='a');document.body.classList.toggle('searched',st.searched);$('scT').textContent=st.style==='a'?'Search by scent':'Search '+STY[st.style].toLowerCase()+(st.style==='u'?' scents':'\'s scents');if($('hq')!==document.activeElement)$('hq').value=$('q').value;document.querySelectorAll('.sets h2 a,.setspage h2').forEach(e=>e.firstChild.textContent=H[2]+' ');
   $('tiles').innerHTML=Object.entries(FAM).filter(([k])=>k!=='unstated').map(([k,[n,c,d]])=>`<button class="pill" data-fam="${k}" aria-pressed="${st.fam===k}"><i style="background:${c}"></i>${n}</button>`).join('');
   $('cats').innerHTML=[['','All'],...Object.entries(CAT)].map(([k,v])=>`<button class="pill" data-cat="${k}" aria-pressed="${(st.cat||'')===k}">${v}</button>`).join('');
   const hairOn=st.cat==='shampoo';
@@ -482,7 +515,7 @@ function setName(items){
 function renderSets(){
   const all=buildSets();
   const html=items=>{const tot=items.reduce((t,p)=>t+(shops(p)[0]?.price||0),0);const ids=items.map(p=>p.id).join(',');const done=items.every(p=>routine.includes(p.id));
-    return`<div class="set"><div class="sw">${items.map(p=>`<i style="background:${FAM[p.fam][1]}"></i>`).join('')}</div><div class="in"><h3>${setName(items)}</h3><ul>${items.map(p=>`<li><button data-id="${p.id}">${esc(p.name)} <span class="small">· ${CAT[p.cat]}</span></button></li>`).join('')}</ul><div class="ft"><span>${items.length} products${tot?' · '+fmt(tot):''}</span><button data-saveset="${ids}">${done?'Saved':'Save set'}</button></div></div></div>`};
+    return`<div class="set"><div class="sw">${items.map(p=>`<i style="background:${FAM[p.fam][1]}"></i>`).join('')}</div><div class="in"><h3>${setName(items)} routine</h3><ul>${items.map(p=>`<li><button data-id="${p.id}">${esc(p.name)} <span class="small">· ${CAT[p.cat]}</span></button></li>`).join('')}</ul><div class="ft"><span>${items.length} products${tot?' · '+fmt(tot):''}</span><button data-saveset="${ids}">${done?'Saved':'Save routine'}</button></div></div></div>`};
   $('setrow').innerHTML=all.slice(0,12).map(html).join('');
   $('setsAll').innerHTML=all.map(html).join('');
 }
@@ -556,7 +589,7 @@ document.addEventListener('click',e=>{
   else if(d.match){const p=byId[$('pbody').dataset.id];const on=b.getAttribute('aria-pressed')==='true';document.querySelectorAll('[data-match]').forEach(x=>x.setAttribute('aria-pressed','false'));if(!on){b.setAttribute('aria-pressed','true');$('mlist').innerHTML=matchList(p,d.match)}else $('mlist').innerHTML=''}
   else if(d.style){st.style=d.style;st.shown=12;render()}
   else if(d.fam){st.fam=st.fam===d.fam?null:d.fam;st.shown=12;render()}
-  else if(d.q){$('q').value=d.q;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
+  else if(d.q){$('q').value=d.q;st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
   else if(d.cat!==undefined){st.cat=d.cat||null;st.hair=null;st.shown=12;render()}
   else if(d.hair){st.hair=st.hair===d.hair?null:d.hair;render()}
   else if(d.heart){hearts=hearts.includes(d.heart)?hearts.filter(h=>h!==d.heart):[...hearts,d.heart];save('evodelle-hearts',hearts);b.setAttribute('aria-pressed',hearts.includes(d.heart));b.textContent=hearts.includes(d.heart)?'♥ Saved combo':'♡ Save combo'}
@@ -566,18 +599,20 @@ document.addEventListener('click',e=>{
   else if(d.hide){hidden.push(d.hide);save('evodelle-hidden',hidden);renderRoutine()}
   else if(d.id){openProduct(d.id)}
   else if(b.id==='addR'){const id=$('pbody').dataset.id;routine=routine.includes(id)?routine.filter(i=>i!==id):[...routine,id];save('evodelle-routine',routine);b.setAttribute('aria-pressed',routine.includes(id));b.textContent=routine.includes(id)?'Saved':'Save';render()}
+  else if(b.id==='browseAll'){$('q').value='';st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
+  else if(b.id==='clearQ'){$('q').value='';$('hq').value='';st.fam=null;st.cat=null;st.hair=null;st.searched=false;st.shown=12;render();scrollTo({top:0,behavior:'smooth'})}
   else if(b.id==='moreBtn'){if(b.dataset.less){st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}else{st.shown+=12;render()}}
   else if(b.id==='pclose')$('pdlg').close();
   else if(b.id==='rclose')$('rdlg').close();
   else if(b.id==='openRoutine'){renderRoutine();$('rdlg').showModal()}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='sform'){e.preventDefault();st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'});return}if(e.target.id==='rvf'){e.preventDefault();$('rvmsg').textContent='Thank you. Reviews are checked before they appear (demo, nothing was sent).';e.target.reset()}});
+document.addEventListener('submit',e=>{if(e.target.id==='sform'||e.target.id==='hform'){e.preventDefault();if(e.target.id==='hform')$('q').value=$('hq').value;st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'});return}if(e.target.id==='rvf'){e.preventDefault();$('rvmsg').textContent='Thank you. Reviews are checked before they appear (demo, nothing was sent).';e.target.reset()}});
 $('prices').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(!b)return;const i=+b.dataset.pr;st.price=i===0?null:i;st.shown=12;render()});
 ['q','sort','avail','ffFrag','ffSulf','ffMi','ffForm'].forEach(i=>$(i).addEventListener('input',()=>{st.shown=12;render()}));
 $('region').addEventListener('change',e=>{country=e.target.value;region=C()[1];save('evodelle-country',country);render()});
 addEventListener('claude:export',e=>e.detail.setRows('#grid',P.map(p=>({Product:p.name,Brand:p.brand,Type:CAT[p.cat],Scent:FAM[p.fam][0],Notes:p.notes.join(', '),'Sold in':p.brandOnly?'Brand only':p.regs.join(', ')}))));
 render();
-const readHash=()=>{const h=location.hash;const ip=['about','contact','privacy','disclosure'].find(x=>'#'+x===h)||'';if(ip!==(document.body.dataset.page||'')){document.body.dataset.page=ip;document.body.classList.toggle('ip',!!ip);scrollTo(0,0)}if(ip)return;const sk=Object.keys(PAGE).find(k=>'#'+PAGE[k]===h);if(sk||h===''||h==='#'){const ns=sk||'a';if(ns!==st.style){st.style=ns;st.shown=12;render();scrollTo(0,0)}}const pg=h==='#sets';if(pg!==document.body.classList.contains('pg')){document.body.classList.toggle('pg',pg);scrollTo(0,0)}const m=h.match(/^#list-([a-z0-9-]+)$/);if(m)showShared(m[1].split('-'))};
+const readHash=()=>{const h=location.hash;const ip=['about','contact','privacy','disclosure'].find(x=>'#'+x===h)||'';if(ip!==(document.body.dataset.page||'')){document.body.dataset.page=ip;document.body.classList.toggle('ip',!!ip);scrollTo(0,0)}if(ip)return;const sk=Object.keys(PAGE).find(k=>'#'+PAGE[k]===h);if(sk||h===''||h==='#'){const ns=sk||'a';if(ns!==st.style){st.style=ns;st.shown=12;st.searched=false;st.fam=null;st.cat=null;st.hair=null;$('q').value='';render();scrollTo(0,0)}}const pg=h==='#sets';if(pg!==document.body.classList.contains('pg')){document.body.classList.toggle('pg',pg);scrollTo(0,0)}const m=h.match(/^#list-([a-z0-9-]+)$/);if(m)showShared(m[1].split('-'))};
 $('setrow').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$('setrow').scrollBy({left:(e.key==='ArrowRight'?1:-1)*$('setrow').clientWidth*.8,behavior:'smooth'})}});
 readHash();addEventListener('hashchange',readHash);
 }).catch(e=>{document.getElementById('grid').textContent='Products could not be loaded. Please refresh.';console.error(e)});
