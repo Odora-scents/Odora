@@ -1,4 +1,4 @@
-# Ambrevie
+# Evodelle
 
 Find body care and fragrance by scent.
 
