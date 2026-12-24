@@ -199,7 +199,7 @@ body.pg .home{display:none}body.pg .setspage{display:block}
   <div class="wrap">
     <div class="shead"><h2><a href="#sets">Ready-made routines <span aria-hidden="true">→</span></a></h2>
       <span class="arrows"><button data-scroll="-1" aria-label="Previous routines">‹</button><button data-scroll="1" aria-label="Next routines">›</button></span></div>
-    <p class="small" style="margin:0">A shampoo, body wash, oil or lotion and more, matched by scent notes so they layer well together.</p>
+    <p class="rdesc">Each routine brings together products that share the same scent notes, from shampoo to perfume, so they layer well instead of clashing. Pick a scent to see the products and the order to use them in.</p>
     <div class="setrow" id="setrow" tabindex="0" aria-label="Ready-made routines"></div>
     <p class="small" style="margin:10px 0 0"><a href="#sets">See all routines</a></p>
   </div>
@@ -208,7 +208,7 @@ body.pg .home{display:none}body.pg .setspage{display:block}
   <div class="wrap">
     <p class="small" style="margin:0 0 12px"><a href="#">← Back to Evodelle</a></p>
     <h2>Ready-made routines</h2>
-    <p class="small" style="margin:0">Products with matching notes, put together for you. Matched by scent notes so they layer well together.</p>
+    <p class="rdesc">Each routine brings together products that share the same scent notes, from shampoo to perfume, so they layer well instead of clashing. Pick a scent to see the products and the order to use them in.</p>
     <div class="setgrid" id="setsAll"></div>
   </div>
 </section>
@@ -408,6 +408,28 @@ details.sug summary{cursor:pointer;min-height:28px}
 .skinnote h2{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
 .skinnote p{margin:0;font-size:17px;color:var(--ink)}
 body.sec .skinnote{display:none}
+.rdesc{margin:2px 0 0;max-width:68ch;color:var(--soft);font-size:16px}
+.rcard{all:unset;cursor:pointer;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:border-color .2s,transform .2s}
+.rcard:hover{border-color:var(--soft);transform:translateY(-2px)}
+.rcard:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rsw{display:block;height:120px}
+.rin{display:grid;gap:4px;padding:16px 18px 18px}
+.rin b{font-weight:300;font-size:24px;line-height:1.2}
+.rgo{margin-top:8px;font-size:14px;font-weight:500}
+.rview{padding:0 clamp(18px,3vw,32px) clamp(20px,3vw,32px)}
+.rhead{margin:0 calc(-1 * clamp(18px,3vw,32px));padding:40px clamp(18px,3vw,32px) 24px}
+.rhead h2{font-size:clamp(30px,4vw,40px);font-weight:300;margin-top:4px}
+.rintro{color:var(--soft);margin:18px 0 6px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line)}
+.steps .num{width:32px;height:32px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:14px}
+.sbody{display:grid;gap:2px}
+.stype{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.stype em{font-style:normal;font-weight:300;letter-spacing:.04em;text-transform:none;color:var(--soft);font-size:13px}
+.sbody b{font-weight:400;font-size:18px}
+.sview{border:1px solid var(--line);background:none;border-radius:4px;padding:0 14px;min-height:40px;font-size:14px;cursor:pointer}
+.ract{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
+.btnp{border:0;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 22px;min-height:46px;font:inherit;font-weight:500;cursor:pointer}
 </style>
 <dialog id="rdlg" aria-label="Saved products"><div class="dx"><button id="rclose">Close</button></div><div class="rb" id="rbody"></div></dialog>
 
@@ -541,7 +563,7 @@ function buildSets(){
       const key=picks.map(x=>x.id).sort().join('+');if(seen.has(key))continue;seen.add(key);
       if(picks.some(x=>(use[x.id]||0)>=6))continue;picks.forEach(x=>use[x.id]=(use[x.id]||0)+1);
       out.push(picks.sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)))}}
-  return out.sort((a,b)=>b.length-a.length).slice(0,72);
+  const names=new Set();return out.sort((a,b)=>b.length-a.length).filter(r=>{const n=setName(r);if(names.has(n))return false;names.add(n);return true}).slice(0,48);
 }
 function setName(items){
   const c={};items.forEach(p=>p.notes.filter(n=>n!=='fresh').forEach(n=>c[n]=(c[n]||0)+1));
@@ -549,12 +571,24 @@ function setName(items){
   if(!f.length)f=[FAM[items[0].fam][0].toLowerCase()];
   const t=f.join(' & ');return t.charAt(0).toUpperCase()+t.slice(1);
 }
+const STEP=['shampoo','bodywash','oil','lotion','perfume'];
+const STEPL={shampoo:'In the shower',bodywash:'In the shower',oil:'After the shower',lotion:'After the shower',perfume:'To finish'};
+const rsort=items=>[...items].sort((a,b)=>STEP.indexOf(a.cat)-STEP.indexOf(b.cat));
 function renderSets(){
   const all=buildSets();
-  const html=items=>{const tot=items.reduce((t,p)=>t+(shops(p)[0]?.price||0),0);const ids=items.map(p=>p.id).join(',');const done=items.every(p=>routine.includes(p.id));
-    return`<div class="set"><div class="sw">${items.map(p=>`<i style="background:${FAM[p.fam][1]}"></i>`).join('')}</div><div class="in"><h3>${setName(items)} routine</h3><ul>${items.map(p=>`<li><button data-id="${p.id}">${esc(p.name)} <span class="small">· ${CAT[p.cat]}</span></button></li>`).join('')}</ul><div class="ft"><span>${items.length} products${tot?' · '+fmt(tot):''}</span><button data-saveset="${ids}">${done?'Saved':'Save routine'}</button></div></div></div>`};
+  const html=items=>{const ids=items.map(p=>p.id).join(',');const fams=[...new Set(items.map(p=>p.fam))];
+    return`<button class="rcard" data-routine="${ids}"><span class="rsw" style="background:linear-gradient(120deg,${fams.map(f=>FAM[f][1]).join(',')}${fams.length<2?','+FAM[fams[0]][1]:''})"></span><span class="rin"><b>${setName(items)}</b><span class="small">${items.length} products · ${rsort(items).map(p=>CAT[p.cat].toLowerCase()).join(', ')}</span><span class="rgo">View routine →</span></span></button>`};
   $('setrow').innerHTML=all.slice(0,12).map(html).join('');
   $('setsAll').innerHTML=all.map(html).join('');
+}
+function openSet(ids){
+  const items=rsort(ids.split(',').map(i=>byId[i]).filter(Boolean));const fams=[...new Set(items.map(p=>p.fam))];
+  const done=items.every(p=>routine.includes(p.id));const name=setName(items);
+  $('pbody').innerHTML=`<div class="rview"><div class="rhead" style="background:linear-gradient(120deg,${fams.map(f=>FAM[f][1]).join(',')}${fams.length<2?','+FAM[fams[0]][1]:''})"><span class="small">Ready-made routine</span><h2>${name}</h2></div>
+  <p class="rintro">${items.length} products that share ${esc(name.toLowerCase())} notes, in the order you would use them.</p>
+  <ol class="steps">${items.map((p,k)=>`<li><span class="num">${k+1}</span><div class="sbody"><span class="stype">${CAT[p.cat]} <em>· ${STEPL[p.cat]}</em></span><b>${esc(p.name)}</b>${p.en?`<span class="en">${esc(p.en)}</span>`:''}<span class="small">${esc(p.brand)}${szs(p)} · ${esc(p.notes.slice(0,3).join(', '))}</span></div><button class="sview" data-id="${p.id}">View</button></li>`).join('')}</ol>
+  <div class="ract"><button class="btnp" data-saveset="${ids}">${done?'Saved':'Save this routine'}</button><span class="small">Saved routines appear under Saved at the top.</span></div></div>`;
+  if(!$('pdlg').open)$('pdlg').showModal();$('pdlg').scrollTop=0;
 }
 
 function openProduct(id){
@@ -634,6 +668,7 @@ document.addEventListener('click',e=>{
   else if(d.rm){routine=routine.filter(i=>i!==d.rm);save('evodelle-routine',routine);renderRoutine();render()}
   else if(d.add){routine.push(d.add);save('evodelle-routine',routine);renderRoutine();render()}
   else if(d.hide){hidden.push(d.hide);save('evodelle-hidden',hidden);renderRoutine()}
+  else if(d.routine){openSet(d.routine)}
   else if(d.id){openProduct(d.id)}
   else if(b.id==='addR'){const id=$('pbody').dataset.id;routine=routine.includes(id)?routine.filter(i=>i!==id):[...routine,id];save('evodelle-routine',routine);b.setAttribute('aria-pressed',routine.includes(id));b.textContent=routine.includes(id)?'Saved':'Save';render()}
   else if(b.id==='browseAll'||b.id==='browseAll2'){$('q').value='';st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
