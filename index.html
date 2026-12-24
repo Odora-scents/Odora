@@ -84,7 +84,8 @@ body.homep .lead,body.sec .guide{display:none}
 .tile[aria-pressed=true]{outline:2px solid #2a2520;outline-offset:-2px}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "card" "guide"}.searchcard{position:static}}
 @media(max-width:860px){body.sec .hero .wrap{grid-template-areas:"title" "guide" "card"}}
-@media(max-width:700px){body.sec:not(.searched) .hsearch{display:none}}
+body.sec .hsearch{display:none}
+.look .nchip{min-height:36px;padding:0 13px;font-size:14px}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -100,7 +101,8 @@ body.homep .lead,body.sec .guide{display:none}
       <h2 id="scT">Search by scent</h2>
       <form class="sform" id="sform" role="search"><input type="search" id="q" placeholder="e.g. vanilla bean" aria-label="Search a scent or product"><button type="submit">Search</button></form>
       <div class="hint">Try <button data-q="vanilla">vanilla</button><button data-q="coconut">coconut</button><button data-q="sea salt">sea salt</button><button data-q="sandalwood">sandalwood</button></div>
-      <p class="small" style="margin:12px 0 0"><button class="linkbtn" id="browseAll">Browse all products</button></p>
+      <div class="look"><p class="small" style="margin:16px 0 8px">What are you looking for? <span style="opacity:.8">Tap to remove what you don't need.</span></p><div class="nchips" id="lookCats"></div></div>
+      <p class="small" style="margin:14px 0 0"><button class="linkbtn" id="browseAll">Browse all products</button></p>
     </div>
   </div>
 </section>
@@ -509,7 +511,7 @@ const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 
-let st={searched:false,price:null,style:'a',fam:null,cat:null,hair:null,shown:12,sets:8};
+let st={cats:['shampoo','bodywash','lotion','oil','perfume'],searched:false,price:null,style:'a',fam:null,cat:null,hair:null,shown:12,sets:8};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let routine=load('evodelle-routine',[]).filter(id=>byId[id]);
@@ -548,7 +550,7 @@ function matches(){
   const q=$('q').value.trim().toLowerCase();
     let list=P.filter(p=>
     (st.style==='a'||p.style===st.style||p.style==='u')&&
-    (!st.fam||p.fam===st.fam)&&(!st.cat||p.cat===st.cat)&&
+    (!st.fam||p.fam===st.fam)&&st.cats.includes(p.cat)&&
     (!st.hair||p.hair.includes(st.hair))&&
     (!$('ffFrag').checked||!/parfum|fragrance|perfume/i.test(p.ing))&&(!$('ffSulf').checked||!/sulfate|sulphate/i.test(p.ing))&&
     (!$('ffMi').checked||!/isothiazolinone/i.test(p.ing))&&(!$('ffForm').checked||!/dmdm hydantoin|quaternium-15|imidazolidinyl urea|diazolidinyl urea|bronopol/i.test(p.ing))&&
@@ -567,14 +569,14 @@ function render(){
   $('styles').innerHTML=Object.entries(STY).filter(([k])=>k!=='a').map(([k,v])=>`<a class="navbtn" href="${k==='a'?'#':'#'+PAGE[k]}"${st.style===k?' aria-current="page"':''}>${v}</a>`).join('');
   const H=HERO[st.style];$('heroT').textContent=H[0];$('heroL').textContent=H[1];document.body.classList.toggle('homep',st.style==='a');document.body.classList.toggle('sec',st.style!=='a');document.body.classList.toggle('searched',st.searched);$('scT').textContent=st.style==='a'?'Search by scent':'Search '+STY[st.style].toLowerCase()+(st.style==='u'?' scents':'\'s scents');if($('hq')!==document.activeElement)$('hq').value=$('q').value;document.querySelectorAll('.sets h2 a,.setspage h2').forEach(e=>e.firstChild.textContent=H[2]+' ');
   $('tiles').innerHTML=Object.entries(FAM).filter(([k])=>k!=='unstated').map(([k,[n,c,d]])=>`<button class="pill" data-fam="${k}" aria-pressed="${st.fam===k}"><i style="background:${c}"></i>${n}</button>`).join('');
-  $('cats').innerHTML=[['','All'],...Object.entries(CAT)].map(([k,v])=>`<button class="pill" data-cat="${k}" aria-pressed="${(st.cat||'')===k}">${v}</button>`).join('');
-  const hairOn=st.cat==='shampoo';
+  const catChips=Object.entries(CAT).map(([k,v])=>`<button class="pill" data-cat="${k}" aria-pressed="${st.cats.includes(k)}">${v}</button>`).join('');$('cats').innerHTML=catChips;$('lookCats').innerHTML=Object.entries(CAT).map(([k,v])=>`<button class="nchip" data-cat="${k}" aria-pressed="${st.cats.includes(k)}">${v}</button>`).join('');
+  const hairOn=st.cats.length===1&&st.cats[0]==='shampoo';
   $('hair').classList.toggle('on',hairOn);
   $('hc').innerHTML=Object.entries(HAIR).map(([k,v])=>`<button class="pill" data-hair="${k}" aria-pressed="${st.hair===k}">${v}</button>`).join('');
   $('hairNote').hidden=!(hairOn&&st.hair==='thinning');
   const list=matches();
-  const t=[st.fam?FAM[st.fam][0]:null,st.cat?CAT[st.cat].toLowerCase()+'s':'products'].filter(Boolean).join(' ');
-  const qv=$('q').value.trim();$('findTitle').textContent=qv?`Results for “${qv}”`:(st.fam||st.cat)?t.charAt(0).toUpperCase()+t.slice(1):({a:'All products',w:'Women\'s and unisex products',m:'Men\'s and unisex products',u:'Unisex products'})[st.style];
+  const partial=st.cats.length<Object.keys(CAT).length;const cl=st.cats.map(c=>CAT[c].toLowerCase()+'s');const t=[st.fam?FAM[st.fam][0]:null,partial?(cl.length<2?cl[0]:cl.slice(0,-1).join(', ')+' and '+cl[cl.length-1]):'products'].filter(Boolean).join(' ');
+  const qv=$('q').value.trim();$('findTitle').textContent=qv?`Results for “${qv}”`:(st.fam||partial)?t.charAt(0).toUpperCase()+t.slice(1):({a:'All products',w:'Women\'s and unisex products',m:'Men\'s and unisex products',u:'Unisex products'})[st.style];
   $('grid').innerHTML=list.length?list.slice(0,st.shown).map(card).join(''):`<p class="empty">Nothing matches yet. Try another scent or clear a filter.</p>`;
   const less=list.length<=st.shown&&st.shown>12;$('moreBtn').hidden=list.length<=12;$('moreBtn').textContent=less?'Show less':'Show more';$('moreBtn').dataset.less=less?'1':'';
   renderSets();
@@ -765,7 +767,7 @@ document.addEventListener('click',e=>{
   else if(d.style){st.style=d.style;st.shown=12;render()}
   else if(d.fam){st.fam=st.fam===d.fam?null:d.fam;st.shown=12;render()}
   else if(d.q){$('q').value=d.q;st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
-  else if(d.cat!==undefined){st.cat=d.cat||null;st.hair=null;st.shown=12;render()}
+  else if(d.cat!==undefined){const c=d.cat;if(st.cats.includes(c)){if(st.cats.length===1)return;st.cats=st.cats.filter(x=>x!==c)}else st.cats=Object.keys(CAT).filter(x=>x===c||st.cats.includes(x));st.hair=null;st.shown=12;render()}
   else if(d.hair){st.hair=st.hair===d.hair?null:d.hair;render()}
   else if(d.heart){hearts=hearts.includes(d.heart)?hearts.filter(h=>h!==d.heart):[...hearts,d.heart];save('evodelle-hearts',hearts);b.setAttribute('aria-pressed',hearts.includes(d.heart));b.textContent=hearts.includes(d.heart)?'♥ Saved combo':'♡ Save combo'}
   else if(d.go){e.preventDefault();b.textContent='Taking you to '+d.go+'… (demo)'}
@@ -787,7 +789,7 @@ document.addEventListener('click',e=>{
     openProduct(d.id);if(back){window._back=back;$('pbody').insertAdjacentHTML('afterbegin',`<p style="margin:0 0 12px"><button class="slink" id="backV">← Back to ${inV.classList.contains('pf')?'your options':'the routine'}</button></p>`)}}
   else if(b.id==='addR'){const id=$('pbody').dataset.id;routine=routine.includes(id)?routine.filter(i=>i!==id):[...routine,id];save('evodelle-routine',routine);b.setAttribute('aria-pressed',routine.includes(id));b.textContent=routine.includes(id)?'Saved':'Save';render()}
   else if(b.id==='browseAll'||b.id==='browseAll2'){$('q').value='';st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
-  else if(b.id==='clearQ'){$('q').value='';$('hq').value='';st.fam=null;st.cat=null;st.hair=null;st.searched=false;st.shown=12;render();scrollTo({top:0,behavior:'smooth'})}
+  else if(b.id==='clearQ'){$('q').value='';$('hq').value='';st.fam=null;st.cats=Object.keys(CAT);st.hair=null;st.searched=false;st.shown=12;render();scrollTo({top:0,behavior:'smooth'})}
   else if(b.id==='moreBtn'){if(b.dataset.less){st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}else{st.shown+=12;render()}}
   else if(b.id==='pclose')$('pdlg').close();
   else if(b.id==='rclose')$('rdlg').close();
@@ -799,7 +801,7 @@ $('prices').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');i
 $('region').addEventListener('change',e=>{country=e.target.value;region=C()[1];save('evodelle-country',country);render()});
 addEventListener('claude:export',e=>e.detail.setRows('#grid',P.map(p=>({Product:p.name,'In English':p.en||'',Brand:p.brand,Type:CAT[p.cat],Scent:FAM[p.fam][0],Notes:p.notes.join(', '),'Sold in':p.brandOnly?'Brand only':p.regs.join(', ')}))));
 render();
-const readHash=()=>{const h=location.hash;const ip=['about','contact','privacy','disclosure'].find(x=>'#'+x===h)||'';if(ip!==(document.body.dataset.page||'')){document.body.dataset.page=ip;document.body.classList.toggle('ip',!!ip);scrollTo(0,0)}if(ip)return;const sk=Object.keys(PAGE).find(k=>'#'+PAGE[k]===h);if(sk||h===''||h==='#'){const ns=sk||'a';if(ns!==st.style){st.style=ns;st.shown=12;st.searched=false;st.fam=null;st.cat=null;st.hair=null;$('q').value='';render();scrollTo(0,0)}}const pg=h==='#sets';if(pg!==document.body.classList.contains('pg')){document.body.classList.toggle('pg',pg);scrollTo(0,0)}const m=h.match(/^#list-([a-z0-9-]+)$/);if(m)showShared(m[1].split('-'))};
+const readHash=()=>{const h=location.hash;const ip=['about','contact','privacy','disclosure'].find(x=>'#'+x===h)||'';if(ip!==(document.body.dataset.page||'')){document.body.dataset.page=ip;document.body.classList.toggle('ip',!!ip);scrollTo(0,0)}if(ip)return;const sk=Object.keys(PAGE).find(k=>'#'+PAGE[k]===h);if(sk||h===''||h==='#'){const ns=sk||'a';if(ns!==st.style){st.style=ns;st.shown=12;st.searched=false;st.fam=null;st.cats=Object.keys(CAT);st.hair=null;$('q').value='';render();scrollTo(0,0)}}const pg=h==='#sets';if(pg!==document.body.classList.contains('pg')){document.body.classList.toggle('pg',pg);scrollTo(0,0)}const m=h.match(/^#list-([a-z0-9-]+)$/);if(m)showShared(m[1].split('-'))};
 $('setrow').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$('setrow').scrollBy({left:(e.key==='ArrowRight'?1:-1)*$('setrow').clientWidth*.8,behavior:'smooth'})}});
 readHash();addEventListener('hashchange',readHash);
 }).catch(e=>{document.getElementById('grid').textContent='Products could not be loaded. Please refresh.';console.error(e)});
