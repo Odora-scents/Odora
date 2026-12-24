@@ -456,6 +456,19 @@ body.sec .pfban{display:none}
 .why{font-size:14px;color:var(--soft)}
 .slink{all:unset;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
 @media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}}
+.pfstep{padding:22px 0;border-bottom:1px solid var(--line)}
+.pfsh{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.pfsh .num{width:32px;height:32px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:14px;flex:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
+.opt{border:1px solid var(--line);border-radius:8px;background:var(--card);display:flex;flex-direction:column;transition:border-color .2s}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.optpick{all:unset;cursor:pointer;display:grid;gap:3px;padding:14px 16px 6px;flex:1}
+.optpick b{font-weight:400;font-size:16px;line-height:1.35}
+.opt .slink{margin:0 16px 12px;align-self:flex-start}
+.opt.on .optpick b::before{content:"✓ ";font-weight:500}
+.pfsum{margin-top:24px;padding:22px 24px;border-radius:8px;background:color-mix(in srgb,var(--acc) 35%,var(--card))}
+.sumlist{margin:0 0 4px;padding-left:20px;display:grid;gap:6px}
+.sumlist .stype{margin-right:6px}
 </style>
 <dialog id="rdlg" aria-label="Saved products"><div class="dx"><button id="rclose">Close</button></div><div class="rb" id="rbody"></div></dialog>
 
@@ -609,16 +622,19 @@ function renderSets(){
 }
 
 const PNOTES=[['vanilla','Vanilla','vanilla',['vanilla','tonka','caramel','honey']],['amber','Amber','vanilla',['amber','cocoa']],['coconut','Coconut','coconut',['coconut','tiare','monoi']],['citrus','Citrus','citrus',['citrus','lemon','orange','grapefruit','yuzu','bergamot','lemongrass']],['rose','Rose','floral',['rose']],['jasmine','Jasmine & white flowers','floral',['jasmine','tiare','orange blossom','magnolia','orchid']],['floral','Other flowers','floral',['floral','lavender','cherry blossom','hibiscus']],['woody','Woody & oud','woody',['woody notes','sandalwood','cedar','oud']],['musk','Musk','musk',['musk','cotton']],['fresh','Fresh & aquatic','fresh',['fresh','marine','sea salt','mint','eucalyptus','aloe']],['fruity','Fruity','fruity',['apple','peach','mango','pineapple','cherry','raspberry','berries','papaya']],['spicy','Spicy','spicy',['cinnamon','pepper','cardamom']]];
-let pf={notes:[],mode:'match',name:'',off:{}};
+const PCATS=['shampoo','bodywash','oil','lotion'];
+let pf={notes:[],mode:'match',name:'',cats:[...PCATS],sel:{},more:{}};
 function pfForm(){
   $('pbody').innerHTML=`<div class="rview pf"><div class="rhead" style="background:linear-gradient(120deg,#efe2cc,#f3dde1)"><span class="small">Start from your perfume</span><h2>Build a routine around your perfume</h2></div>
   <h3>1. What does your perfume smell like?</h3><p class="hint2">Choose up to three notes. You can usually find them on the box or the brand's website.</p>
   <div class="nchips">${PNOTES.map(([k,n,f])=>`<button class="nchip" data-pfn="${k}" aria-pressed="${pf.notes.includes(k)}"><i style="background:${FAM[f][1]}"></i>${n}</button>`).join('')}</div>
   <h3>2. How should your routine work with it?</h3><p class="hint2">Both options are built from the notes you chose.</p>
   <div class="modes"><button class="mode" data-pfm="match" aria-pressed="${pf.mode==='match'}"><b>Same scent all the way</b><span>Body care that carries the same notes as your perfume.</span></button><button class="mode" data-pfm="pair" aria-pressed="${pf.mode==='pair'}"><b>Something that pairs with it</b><span>Different scents that sit well underneath your perfume.</span></button></div>
-  <h3>3. Your perfume's name <span class="small">(optional)</span></h3><p class="hint2">So you can see it in your routine.</p>
+  <h3>3. What are you looking for?</h3><p class="hint2">Tap any product type you don't need to remove it.</p>
+  <div class="nchips">${PCATS.map(c=>`<button class="nchip" data-pfc="${c}" aria-pressed="${pf.cats.includes(c)}">${CAT[c]}</button>`).join('')}</div>
+  <h3>4. Your perfume's name <span class="small">(optional)</span></h3><p class="hint2">So you can see it in your routine.</p>
   <input class="pfname" id="pfName" value="${esc(pf.name)}" placeholder="e.g. my everyday perfume" aria-label="Perfume name">
-  <div class="pfgo"><button class="btnp" id="pfBuild"${pf.notes.length?'':' disabled style="opacity:.4;cursor:default"'}>Build my routine</button><span class="small" id="pfMsg">${pf.notes.length?'':'Choose at least one note.'}</span></div></div>`;
+  <div class="pfgo"><button class="btnp" id="pfBuild"${pf.notes.length&&pf.cats.length?'':' disabled style="opacity:.4;cursor:default"'}>Show my options</button><span class="small" id="pfMsg">${!pf.notes.length?'Choose at least one note.':!pf.cats.length?'Choose at least one product type.':''}</span></div></div>`;
   if(!$('pdlg').open)$('pdlg').showModal();
 }
 function pfPick(cat){
@@ -631,17 +647,20 @@ function pfPick(cat){
   return scored;
 }
 function pfResult(){
-  const cats=['shampoo','bodywash','oil','lotion'];const rows=[];
-  for(const c of cats){const list=pfPick(c);if(!list.length)continue;const k=(pf.off[c]||0)%list.length;rows.push({...list[k],n:list.length,c})}
   const sel=PNOTES.filter(n=>pf.notes.includes(n[0]));const title=sel.map(n=>n[1].split(' ')[0]).join(' & ');
-  const ids=rows.map(r=>r.p.id).join(',');const done=rows.length&&rows.every(r=>routine.includes(r.p.id));
-  $('pbody').innerHTML=`<div class="rview pf"><div class="rhead" style="background:linear-gradient(120deg,${[...new Set(sel.map(n=>FAM[n[2]][1]))].join(',')},#f6f2ea)"><span class="small">Your routine · ${pf.mode==='match'?'same scent all the way':'pairs with your perfume'}</span><h2>${esc(title)}</h2></div>
-  <p class="rintro">${rows.length?`${rows.length} products to use before your perfume, in order.`:'We could not find products for these notes yet. Try another note or the other option.'}</p>
-  <ol class="steps">${rows.map((r,i)=>`<li><span class="num">${i+1}</span><div class="sbody"><span class="stype">${CAT[r.c]} <em>· ${STEPL[r.c]}</em></span><b>${esc(r.p.name)}</b>${r.p.en?`<span class="en">${esc(r.p.en)}</span>`:''}<span class="small">${esc(r.p.brand)}${szs(r.p)}</span><span class="why">${esc(r.why)}</span>${r.n>1?`<button class="slink" data-pfnext="${r.c}">Show another option</button>`:''}</div><button class="sview" data-id="${r.p.id}">View</button></li>`).join('')}
-  <li><span class="num">${rows.length+1}</span><div class="sbody"><span class="stype">Perfume <em>· To finish</em></span><b>${pf.name?esc(pf.name):'Your own perfume'}</b><span class="small">Apply last, on skin that is still slightly moisturised.</span></div><span></span></li></ol>
-  <div class="ract">${rows.length?`<button class="btnp" data-saveset="${ids}">${done?'Saved':'Save this routine'}</button>`:''}<button class="slink" id="pfEdit">Change notes or option</button></div></div>`;
-  if(!$('pdlg').open)$('pdlg').showModal();$('pdlg').scrollTop=0;
+  const cats=PCATS.filter(c=>pf.cats.includes(c));
+  const blocks=cats.map((c,i)=>{const list=pfPick(c);const show=pf.more[c]?list:list.slice(0,6);
+    return`<section class="pfstep"><div class="pfsh"><span class="num">${i+1}</span><div><span class="stype">${CAT[c]} <em>· ${STEPL[c]}</em></span><p class="hint2" style="margin:2px 0 0">${list.length?`Choose one of ${list.length} option${list.length>1?'s':''}`:'No matching products yet'}</p></div></div>
+    <div class="opts">${show.map(r=>`<div class="opt${pf.sel[c]===r.p.id?' on':''}"><button class="optpick" data-pfsel="${c}:${r.p.id}" aria-pressed="${pf.sel[c]===r.p.id}"><b>${esc(r.p.name)}</b>${r.p.en?`<span class="en">${esc(r.p.en)}</span>`:''}<span class="small">${esc(r.p.brand)}${szs(r.p)}</span><span class="why">${esc(r.why)}</span></button><button class="slink" data-id="${r.p.id}">Details</button></div>`).join('')}</div>
+    ${list.length>6?`<button class="slink" data-pfmore="${c}">${pf.more[c]?'Show fewer':`Show all ${list.length}`}</button>`:''}</section>`}).join('');
+  const picked=cats.map(c=>pf.sel[c]).filter(Boolean);const done=picked.length&&picked.every(id=>routine.includes(id));
+  $('pbody').innerHTML=`<div class="rview pf"><div class="rhead" style="background:linear-gradient(120deg,${[...new Set(sel.map(n=>FAM[n[2]][1]))].join(',')},#f6f2ea)"><span class="small">Your options · ${pf.mode==='match'?'same scent all the way':'pairs with your perfume'}</span><h2>${esc(title)}</h2></div>
+  <p class="rintro">Pick one product for each step. The best matches are shown first.</p>${blocks}
+  <div class="pfsum"><h3 style="margin-top:0">Your routine</h3>${picked.length?`<ol class="sumlist">${cats.filter(c=>pf.sel[c]).map(c=>`<li><span class="stype">${CAT[c]}</span> ${esc(byId[pf.sel[c]].name)}</li>`).join('')}<li><span class="stype">Perfume</span> ${pf.name?esc(pf.name):'Your own perfume'}</li></ol>`:'<p class="hint2">Choose a product in each step above to build it.</p>'}
+  <div class="ract">${picked.length?`<button class="btnp" data-saveset="${picked.join(',')}">${done?'Saved':'Save this routine'}</button>`:''}<button class="slink" id="pfEdit">Change notes or products</button></div></div></div>`;
+  if(!$('pdlg').open)$('pdlg').showModal();
 }
+
 function openSet(ids){
   const items=rsort(ids.split(',').map(i=>byId[i]).filter(Boolean));const fams=[...new Set(items.map(p=>p.fam))];
   const done=items.every(p=>routine.includes(p.id));const name=setName(items);
@@ -729,14 +748,18 @@ document.addEventListener('click',e=>{
   else if(d.rm){routine=routine.filter(i=>i!==d.rm);save('evodelle-routine',routine);renderRoutine();render()}
   else if(d.add){routine.push(d.add);save('evodelle-routine',routine);renderRoutine();render()}
   else if(d.hide){hidden.push(d.hide);save('evodelle-hidden',hidden);renderRoutine()}
-  else if(b.id==='pfStart'){pf.off={};pfForm()}
+  else if(b.id==='pfStart'){pfForm()}
   else if(d.pfn){const k=d.pfn;pf.name=$('pfName')?.value||pf.name;if(pf.notes.includes(k))pf.notes=pf.notes.filter(x=>x!==k);else if(pf.notes.length<3)pf.notes.push(k);else{$('pfMsg').textContent='You can choose up to three notes.';return}pfForm()}
   else if(d.pfm){pf.mode=d.pfm;pf.name=$('pfName')?.value||pf.name;pfForm()}
-  else if(b.id==='pfBuild'){if(!pf.notes.length)return;pf.name=$('pfName').value.trim();pf.off={};pfResult()}
-  else if(d.pfnext){pf.off[d.pfnext]=(pf.off[d.pfnext]||0)+1;pfResult()}
+  else if(d.pfc){pf.name=$('pfName')?.value||pf.name;const c=d.pfc;pf.cats=pf.cats.includes(c)?pf.cats.filter(x=>x!==c):[...pf.cats,c];pfForm()}
+  else if(b.id==='pfBuild'){if(!pf.notes.length||!pf.cats.length)return;pf.name=$('pfName').value.trim();pf.sel={};pf.more={};pfResult();$('pdlg').scrollTop=0}
+  else if(d.pfsel){const[c,id]=d.pfsel.split(':');pf.sel[c]=pf.sel[c]===id?undefined:id;const y=$('pdlg').scrollTop;pfResult();$('pdlg').scrollTop=y}
+  else if(d.pfmore){const c=d.pfmore;pf.more[c]=!pf.more[c];const y=$('pdlg').scrollTop;pfResult();$('pdlg').scrollTop=y}
   else if(b.id==='pfEdit'){pfForm()}
   else if(d.routine){openSet(d.routine)}
-  else if(d.id){openProduct(d.id)}
+  else if(b.id==='backV'){const f=window._back;window._back=null;f&&f();$('pdlg').scrollTop=window._backY||0}
+  else if(d.id){const inV=b.closest('.rview');let back=null;if(inV){const y=$('pdlg').scrollTop;back=inV.classList.contains('pf')?pfResult:(()=>{const ids=inV.querySelector('[data-saveset]')?.dataset.saveset;return ids?()=>openSet(ids):null})();window._backY=y}
+    openProduct(d.id);if(back){window._back=back;$('pbody').insertAdjacentHTML('afterbegin',`<p style="margin:0 0 12px"><button class="slink" id="backV">← Back to ${inV.classList.contains('pf')?'your options':'the routine'}</button></p>`)}}
   else if(b.id==='addR'){const id=$('pbody').dataset.id;routine=routine.includes(id)?routine.filter(i=>i!==id):[...routine,id];save('evodelle-routine',routine);b.setAttribute('aria-pressed',routine.includes(id));b.textContent=routine.includes(id)?'Saved':'Save';render()}
   else if(b.id==='browseAll'||b.id==='browseAll2'){$('q').value='';st.searched=true;st.shown=12;render();$('find').scrollIntoView({behavior:'smooth'})}
   else if(b.id==='clearQ'){$('q').value='';$('hq').value='';st.fam=null;st.cat=null;st.hair=null;st.searched=false;st.shown=12;render();scrollTo({top:0,behavior:'smooth'})}
