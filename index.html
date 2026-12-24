@@ -165,6 +165,12 @@ body:not(.searched) #find{display:none}
   </div>
 </section>
 
+<section class="pfban home">
+  <div class="wrap"><div class="pfin">
+    <div><span class="small">Start from your perfume</span><h2>Already have a perfume you love?</h2><p>Tell us what it smells like and we'll build a shower and body routine around it.</p></div>
+    <button class="btnp" id="pfStart">Build a routine around it →</button>
+  </div></div>
+</section>
 <section class="newr home">
   <div class="wrap">
     <h2>New releases</h2>
@@ -199,7 +205,7 @@ body.pg .home{display:none}body.pg .setspage{display:block}
   <div class="wrap">
     <div class="shead"><h2><a href="#sets">Ready-made routines <span aria-hidden="true">→</span></a></h2>
       <span class="arrows"><button data-scroll="-1" aria-label="Previous routines">‹</button><button data-scroll="1" aria-label="Next routines">›</button></span></div>
-    <p class="rdesc">Each routine brings together products that share the same scent notes, from shampoo to perfume, so they layer well instead of clashing. Pick a scent to see the products and the order to use them in.</p>
+    <p class="rdesc">Products that share the same scent, from shampoo to perfume. Choose a scent to see what is in it and the order to use it.</p>
     <div class="setrow" id="setrow" tabindex="0" aria-label="Ready-made routines"></div>
     <p class="small" style="margin:10px 0 0"><a href="#sets">See all routines</a></p>
   </div>
@@ -208,7 +214,7 @@ body.pg .home{display:none}body.pg .setspage{display:block}
   <div class="wrap">
     <p class="small" style="margin:0 0 12px"><a href="#">← Back to Evodelle</a></p>
     <h2>Ready-made routines</h2>
-    <p class="rdesc">Each routine brings together products that share the same scent notes, from shampoo to perfume, so they layer well instead of clashing. Pick a scent to see the products and the order to use them in.</p>
+    <p class="rdesc">Products that share the same scent, from shampoo to perfume. Choose a scent to see what is in it and the order to use it.</p>
     <div class="setgrid" id="setsAll"></div>
   </div>
 </section>
@@ -430,6 +436,26 @@ body.sec .skinnote{display:none}
 .sview{border:1px solid var(--line);background:none;border-radius:4px;padding:0 14px;min-height:40px;font-size:14px;cursor:pointer}
 .ract{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
 .btnp{border:0;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 22px;min-height:46px;font:inherit;font-weight:500;cursor:pointer}
+.pfban{padding-block:0 40px}
+.pfin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;border:1px solid var(--ink);border-radius:10px;padding:clamp(22px,3vw,34px)}
+.pfin h2{font-size:clamp(24px,3vw,30px);font-weight:300;margin:4px 0 6px}
+.pfin p{margin:0;color:var(--soft);max-width:52ch}
+body.sec .pfban{display:none}
+.pf h3{font-size:22px;font-weight:300;margin:26px 0 4px}
+.pf .hint2{color:var(--soft);margin:0 0 14px;font-size:15px}
+.nchips{display:flex;flex-wrap:wrap;gap:8px}
+.nchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:42px;font:inherit;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.nchip i{width:12px;height:12px;border-radius:50%}
+.nchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--card);display:grid;gap:4px}
+.mode b{font-weight:400;font-size:18px}.mode span{color:var(--soft);font-size:14px}
+.mode[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pfname{width:100%;max-width:420px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:0 14px;min-height:46px;font:inherit;font-size:16px}
+.pfgo{margin-top:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.why{font-size:14px;color:var(--soft)}
+.slink{all:unset;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
+@media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}}
 </style>
 <dialog id="rdlg" aria-label="Saved products"><div class="dx"><button id="rclose">Close</button></div><div class="rb" id="rbody"></div></dialog>
 
@@ -581,6 +607,41 @@ function renderSets(){
   $('setrow').innerHTML=all.slice(0,12).map(html).join('');
   $('setsAll').innerHTML=all.map(html).join('');
 }
+
+const PNOTES=[['vanilla','Vanilla','vanilla',['vanilla','tonka','caramel','honey']],['amber','Amber','vanilla',['amber','cocoa']],['coconut','Coconut','coconut',['coconut','tiare','monoi']],['citrus','Citrus','citrus',['citrus','lemon','orange','grapefruit','yuzu','bergamot','lemongrass']],['rose','Rose','floral',['rose']],['jasmine','Jasmine & white flowers','floral',['jasmine','tiare','orange blossom','magnolia','orchid']],['floral','Other flowers','floral',['floral','lavender','cherry blossom','hibiscus']],['woody','Woody & oud','woody',['woody notes','sandalwood','cedar','oud']],['musk','Musk','musk',['musk','cotton']],['fresh','Fresh & aquatic','fresh',['fresh','marine','sea salt','mint','eucalyptus','aloe']],['fruity','Fruity','fruity',['apple','peach','mango','pineapple','cherry','raspberry','berries','papaya']],['spicy','Spicy','spicy',['cinnamon','pepper','cardamom']]];
+let pf={notes:[],mode:'match',name:'',off:{}};
+function pfForm(){
+  $('pbody').innerHTML=`<div class="rview pf"><div class="rhead" style="background:linear-gradient(120deg,#efe2cc,#f3dde1)"><span class="small">Start from your perfume</span><h2>Build a routine around your perfume</h2></div>
+  <h3>1. What does your perfume smell like?</h3><p class="hint2">Choose up to three notes. You can usually find them on the box or the brand's website.</p>
+  <div class="nchips">${PNOTES.map(([k,n,f])=>`<button class="nchip" data-pfn="${k}" aria-pressed="${pf.notes.includes(k)}"><i style="background:${FAM[f][1]}"></i>${n}</button>`).join('')}</div>
+  <h3>2. How should your routine work with it?</h3><p class="hint2">Both options are built from the notes you chose.</p>
+  <div class="modes"><button class="mode" data-pfm="match" aria-pressed="${pf.mode==='match'}"><b>Same scent all the way</b><span>Body care that carries the same notes as your perfume.</span></button><button class="mode" data-pfm="pair" aria-pressed="${pf.mode==='pair'}"><b>Something that pairs with it</b><span>Different scents that sit well underneath your perfume.</span></button></div>
+  <h3>3. Your perfume's name <span class="small">(optional)</span></h3><p class="hint2">So you can see it in your routine.</p>
+  <input class="pfname" id="pfName" value="${esc(pf.name)}" placeholder="e.g. my everyday perfume" aria-label="Perfume name">
+  <div class="pfgo"><button class="btnp" id="pfBuild"${pf.notes.length?'':' disabled style="opacity:.4;cursor:default"'}>Build my routine</button><span class="small" id="pfMsg">${pf.notes.length?'':'Choose at least one note.'}</span></div></div>`;
+  if(!$('pdlg').open)$('pdlg').showModal();
+}
+function pfPick(cat){
+  const sel=PNOTES.filter(n=>pf.notes.includes(n[0]));const fams=new Set(sel.map(n=>n[2]));const words=sel.flatMap(n=>n[3]);
+  const pfams=new Set([...fams].flatMap(f=>PAIR[f]||[]).filter(f=>!fams.has(f)));
+  const scored=P.filter(p=>p.cat===cat&&sells(p)&&p.fam!=='unscented').map(p=>{let sc=0,why='';const hit=p.notes.find(n=>words.includes(n));
+    if(pf.mode==='match'){if(hit){sc+=5;why=`Shares ${hit} with your perfume`}else if(fams.has(p.fam)){sc+=3;why=`Same ${FAM[p.fam][0].toLowerCase()} family as your perfume`}else if(pfams.has(p.fam)){sc+=1;const src=[...fams].find(f=>(PAIR[f]||[]).includes(p.fam));why=`No exact match yet, but ${FAM[p.fam][0].toLowerCase()} pairs well with ${FAM[src][0].toLowerCase()}`}}
+    else{if(pfams.has(p.fam)){sc+=4;const src=[...fams].find(f=>(PAIR[f]||[]).includes(p.fam));why=`${FAM[p.fam][0]} pairs well with ${FAM[src][0].toLowerCase()}`}else if(hit){sc+=1;why=`Echoes the ${hit} in your perfume`}}
+    return{p,sc,why}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc||a.p.id.localeCompare(b.p.id,undefined,{numeric:true}));
+  return scored;
+}
+function pfResult(){
+  const cats=['shampoo','bodywash','oil','lotion'];const rows=[];
+  for(const c of cats){const list=pfPick(c);if(!list.length)continue;const k=(pf.off[c]||0)%list.length;rows.push({...list[k],n:list.length,c})}
+  const sel=PNOTES.filter(n=>pf.notes.includes(n[0]));const title=sel.map(n=>n[1].split(' ')[0]).join(' & ');
+  const ids=rows.map(r=>r.p.id).join(',');const done=rows.length&&rows.every(r=>routine.includes(r.p.id));
+  $('pbody').innerHTML=`<div class="rview pf"><div class="rhead" style="background:linear-gradient(120deg,${[...new Set(sel.map(n=>FAM[n[2]][1]))].join(',')},#f6f2ea)"><span class="small">Your routine · ${pf.mode==='match'?'same scent all the way':'pairs with your perfume'}</span><h2>${esc(title)}</h2></div>
+  <p class="rintro">${rows.length?`${rows.length} products to use before your perfume, in order.`:'We could not find products for these notes yet. Try another note or the other option.'}</p>
+  <ol class="steps">${rows.map((r,i)=>`<li><span class="num">${i+1}</span><div class="sbody"><span class="stype">${CAT[r.c]} <em>· ${STEPL[r.c]}</em></span><b>${esc(r.p.name)}</b>${r.p.en?`<span class="en">${esc(r.p.en)}</span>`:''}<span class="small">${esc(r.p.brand)}${szs(r.p)}</span><span class="why">${esc(r.why)}</span>${r.n>1?`<button class="slink" data-pfnext="${r.c}">Show another option</button>`:''}</div><button class="sview" data-id="${r.p.id}">View</button></li>`).join('')}
+  <li><span class="num">${rows.length+1}</span><div class="sbody"><span class="stype">Perfume <em>· To finish</em></span><b>${pf.name?esc(pf.name):'Your own perfume'}</b><span class="small">Apply last, on skin that is still slightly moisturised.</span></div><span></span></li></ol>
+  <div class="ract">${rows.length?`<button class="btnp" data-saveset="${ids}">${done?'Saved':'Save this routine'}</button>`:''}<button class="slink" id="pfEdit">Change notes or option</button></div></div>`;
+  if(!$('pdlg').open)$('pdlg').showModal();$('pdlg').scrollTop=0;
+}
 function openSet(ids){
   const items=rsort(ids.split(',').map(i=>byId[i]).filter(Boolean));const fams=[...new Set(items.map(p=>p.fam))];
   const done=items.every(p=>routine.includes(p.id));const name=setName(items);
@@ -668,6 +729,12 @@ document.addEventListener('click',e=>{
   else if(d.rm){routine=routine.filter(i=>i!==d.rm);save('evodelle-routine',routine);renderRoutine();render()}
   else if(d.add){routine.push(d.add);save('evodelle-routine',routine);renderRoutine();render()}
   else if(d.hide){hidden.push(d.hide);save('evodelle-hidden',hidden);renderRoutine()}
+  else if(b.id==='pfStart'){pf.off={};pfForm()}
+  else if(d.pfn){const k=d.pfn;pf.name=$('pfName')?.value||pf.name;if(pf.notes.includes(k))pf.notes=pf.notes.filter(x=>x!==k);else if(pf.notes.length<3)pf.notes.push(k);else{$('pfMsg').textContent='You can choose up to three notes.';return}pfForm()}
+  else if(d.pfm){pf.mode=d.pfm;pf.name=$('pfName')?.value||pf.name;pfForm()}
+  else if(b.id==='pfBuild'){if(!pf.notes.length)return;pf.name=$('pfName').value.trim();pf.off={};pfResult()}
+  else if(d.pfnext){pf.off[d.pfnext]=(pf.off[d.pfnext]||0)+1;pfResult()}
+  else if(b.id==='pfEdit'){pfForm()}
   else if(d.routine){openSet(d.routine)}
   else if(d.id){openProduct(d.id)}
   else if(b.id==='addR'){const id=$('pbody').dataset.id;routine=routine.includes(id)?routine.filter(i=>i!==id):[...routine,id];save('evodelle-routine',routine);b.setAttribute('aria-pressed',routine.includes(id));b.textContent=routine.includes(id)?'Saved':'Save';render()}
