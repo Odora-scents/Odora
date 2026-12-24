@@ -95,7 +95,6 @@ body.homep .lead,body.sec .guide{display:none}
     <div class="guide">
         <div><h2>What we do</h2><p id="heroP">Evodelle helps you find shampoos, body washes, lotions, oils and perfumes by the scent you love. Look for a single product, or see what pairs well with it.</p></div>
         <div><h2>How layering works</h2><p>Layering means pairing products that share a scent, or whose scents complement each other: a vanilla body wash with a vanilla lotion, or a citrus shower gel with a woody perfume. Together, they give your routine one clear, consistent scent.</p></div>
-        <div class="skin"><h2>Your skin comes first</h2><p>A scent should never come at the cost of comfort. If you have sensitive skin, eczema, allergies or any other skin condition, always read the full ingredient list and speak to a dermatologist or pharmacist before trying something new. Evodelle shares general product information only and does not give medical advice.</p></div>
     </div>
     <div class="searchcard">
       <h2 id="scT">Search by scent</h2>
@@ -151,8 +150,6 @@ body.homep .hero h1{font-size:clamp(44px,6.4vw,88px);line-height:1.05;max-width:
 body.homep .guide{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);border-left:0;padding-left:0}
 body.homep .guide>div{border-top:1px solid var(--ink);padding-top:16px}
 body.homep .guide h2{margin-bottom:10px}
-body.homep .guide .skin{grid-column:1/-1;border-top:0;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--acc) 35%,var(--card));padding:22px 26px;border-radius:0 8px 8px 0;margin-top:8px}
-body.homep .guide .skin p{max-width:none;color:var(--ink)}
 body.homep .guide p{font-size:17px}
 @media(max-width:860px){body.homep .guide{grid-template-columns:minmax(0,1fr)}body.homep .hero{min-height:0}}
 body:not(.searched) #find{display:none}
@@ -341,6 +338,7 @@ footer nav a{color:inherit;min-height:32px;display:inline-flex;align-items:cente
   <p>Shop links are not live yet. This page will be updated as partnerships start.</p>
 </div></section>
 
+<section class="skinnote home"><div class="wrap"><div class="skin"><h2>Your skin comes first</h2><p>If you have sensitive skin, eczema, allergies or any other skin condition, always read the full ingredient list and speak to a dermatologist or pharmacist before trying something new. Evodelle shares general product information only and does not give medical advice.</p></div></div></section>
 <footer>
   <div class="wrap">
     <div><h3>Evodelle</h3><p>Find body care and fragrance by scent, and see what goes well together. No pressure, no pop-ups.</p></div>
@@ -405,6 +403,11 @@ details.sug summary{cursor:pointer;min-height:28px}
 .sugrow button{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:4px 12px;font-size:14px;min-height:36px}
 .en{display:block;font-style:italic;font-weight:300;font-size:14px;color:var(--soft);margin:2px 0 4px;line-height:1.4}
 .en.big{font-size:17px;margin:-4px 0 12px}
+.skinnote{padding-block:32px 56px}
+.skinnote .skin{border-left:3px solid var(--ink);background:color-mix(in srgb,var(--acc) 35%,var(--card));padding:22px 26px;border-radius:0 8px 8px 0}
+.skinnote h2{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.skinnote p{margin:0;font-size:17px;color:var(--ink)}
+body.sec .skinnote{display:none}
 </style>
 <dialog id="rdlg" aria-label="Saved products"><div class="dx"><button id="rclose">Close</button></div><div class="rb" id="rbody"></div></dialog>
 
